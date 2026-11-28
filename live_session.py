@@ -4,8 +4,8 @@ Pattern used by the live clippers (heistclips, Claude Clipper, stream-clipper): 
 5-minute baseline, clip window BACKDATED from the spike because chat reacts after the moment, ready about a minute later.
 Chat is read anonymously (Twitch IRC, no login; YouTube Live via pytchat). Recording uses Streamlink.
 """
+from scalemax_env import brand_env
 import collections
-import os
 import re
 import shutil
 import socket
@@ -25,7 +25,7 @@ RATIO = 2.5        # ... and at least RATIO x the baseline mean
 MIN_MSGS = 8       # ... and at least this many messages in the bucket
 COOLDOWN = 60      # seconds between two automatic clips
 INTERVALS = (0, 2, 5, 10, 15)
-try:MIN_FREE_GB = float(os.environ.get('NEONCLIPPING_MIN_FREE_GB', '8'))   # an unattended (auto) session stops below this much free disk space
+try:MIN_FREE_GB = float(brand_env('SCALEMAX_MIN_FREE_GB', '8'))   # an unattended (auto) session stops below this much free disk space
 except ValueError:MIN_FREE_GB = 8.0
 
 

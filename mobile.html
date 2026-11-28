@@ -1,39 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0912"><meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e14"><meta name="color-scheme" content="dark">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/phone-icon.svg">
-<title>NeonClipping · phone</title>
+<title>ScaleMax · phone</title>
 <style>
-:root{--bg:#0b0912;--panel:#171320;--line:#30263e;--pink:#ff4ba5;--cyan:#58e8f7;--lime:#d4fb58;--white:#fbf6ff;--muted:#a99db7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
-h1{font-size:20px;margin:4px 0 2px;letter-spacing:.02em}h1 b{color:var(--pink)}.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+:root{--bg:#0b0e14;--panel:#121822;--line:#2b3443;--pink:#a9a7ff;--cyan:#bbbaff;--lime:#7ee5c6;--white:#f1f3f9;--muted:#a5aec0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:600px;margin-inline:auto;padding:max(22px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+h1{display:flex;align-items:center;gap:7px;font-size:21px;margin:4px 0 8px;letter-spacing:-.045em}h1 img{vertical-align:middle;margin-right:4px}h1 b{color:var(--lime)}h1 .pill{margin-left:auto;letter-spacing:0}.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
 label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-input[type=text],input[type=password],input[type=tel],select{width:100%;background:#0f0b18;color:var(--white);border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit}
-button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-weight:700;color:#fff;background:#2b2140;width:100%}
-button.main{background:linear-gradient(90deg,var(--pink),#9a4bff)}button.red{background:#d4204a}button.ghost{background:transparent;border:1px solid var(--line);color:var(--white)}
+input[type=text],input[type=password],input[type=tel],select{width:100%;background:#0e131c;color:var(--white);border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit}
+button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-weight:700;color:#fff;background:#1e2736;width:100%}
+button.main,button.red{background:var(--pink);color:#111426}button.ghost{background:transparent;border:1px solid var(--line);color:var(--white)}
 button:disabled{opacity:.45}.row{display:flex;gap:8px}.row>*{flex:1}
-.seg button{padding:11px 6px;background:#0f0b18;border:1px solid var(--line);font-weight:600}.seg button.on{background:var(--pink);border-color:var(--pink)}
-.meter{height:16px;background:#0f0b18;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime),#ff9a3c,#ff2d55);transition:width .5s}
+.seg button{padding:11px 6px;background:#0e131c;border:1px solid var(--line);font-weight:600}.seg button.on{background:#292b49;border-color:var(--pink);color:#e2e1ff}
+.meter{height:16px;background:#0e131c;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime),#ff9a3c,#ff2d55);transition:width .5s}
 .big{font-size:22px;font-weight:800}.muted{color:var(--muted);font-size:13px}.err{color:#ff7a90;font-size:14px;margin-top:8px}
 .clips{display:grid;gap:12px}.clip video{width:100%;border-radius:12px;background:#000;aspect-ratio:9/16;max-height:62vh}
 .clip b{display:block;margin:8px 0 2px}.clip a{display:inline-block;margin-top:8px;padding:11px 16px;border-radius:12px;background:var(--lime);color:#111;text-decoration:none;font-weight:700;margin-right:8px}
-.hide{display:none}.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--cyan)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}.hide{display:none}.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--cyan)}
 </style></head><body>
-<h1>Neon<b>Clipping</b> <span class="pill">phone remote</span></h1>
-<div class="sub">The PC does the work. This screen controls it and plays your clips.</div>
+<h1><img src="/phone-icon.svg" width="28" height="28" alt=""><span>Scale<b>Max</b></span><span class="pill">Phone remote</span></h1>
+<div class="sub">Control live clipping on your computer.</div>
 
 <div id="login" class="card hide">
   <b>Enter the PIN shown on your PC</b>
   <label class="f">6-digit PIN</label><input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
   <div style="margin-top:12px"><button class="main" id="pin-go">Connect</button></div><div class="err" id="pin-err"></div>
-  <p class="muted">On the PC: open NeonClipping, look at <b>Phone access</b> under Live clipping.</p>
+  <p class="muted">On the PC: open ScaleMax, look at <b>Phone access</b> under Live clipping.</p>
 </div>
 
 <div id="app" class="hide">
   <div class="card">
-    <b>⚡ Live clipping</b>
+    <b>Live clipping</b>
     <label class="f">YouTube Live or Twitch link</label><input id="url" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=… or twitch.tv/name" autocapitalize="off" autocorrect="off">
     <label class="f">Clip length (starts before the chat peak)</label>
     <div class="row seg" id="len"><button data-l="10">10 s</button><button data-l="20" class="on">20 s</button><button data-l="30">30 s</button><button data-l="0">Auto</button></div>
@@ -47,7 +47,7 @@ button:disabled{opacity:.45}.row{display:flex;gap:8px}.row>*{flex:1}
   </div>
 
   <div class="card" id="hype-card">
-    <div class="row" style="align-items:baseline"><b>🔥 Chat hype</b><span id="hype-label" class="muted" style="text-align:right">not started</span></div>
+    <div class="row" style="align-items:baseline"><b>Chat activity</b><span id="hype-label" class="muted" style="text-align:right">not started</span></div>
     <div class="meter" style="margin:10px 0"><i id="hype-bar"></i></div>
     <div class="muted" id="hype-info">Waiting for a live session…</div>
     <div style="margin-top:12px"><button class="main" id="now" disabled>✂ Clip the last 20 s now</button></div>
@@ -55,7 +55,7 @@ button:disabled{opacity:.45}.row{display:flex;gap:8px}.row>*{flex:1}
   </div>
 
   <div class="card">
-    <b>🎬 Clips</b> <span class="muted" id="count"></span>
+    <b>Clips</b> <span class="muted" id="count"></span>
     <div class="clips" id="clips"></div>
     <div class="muted" id="none">Clips appear here by themselves when chat explodes, or when you press “Clip now”.</div>
   </div>
@@ -95,7 +95,7 @@ function addClip(c){
   const v=document.createElement('video');v.src='/media/'+c.file;v.controls=true;v.playsInline=true;v.preload='metadata';
   const t=document.createElement('b');t.textContent=(c.title||'Clip')+(c.viral!=null?' · 🔥 '+c.viral:'');
   const w=document.createElement('div');w.className='muted';w.textContent=c.why||'';
-  const a=document.createElement('a');a.href='/media/'+c.file;a.download='neonclipping-'+c.file+'.mp4';a.textContent='↓ Save';
+  const a=document.createElement('a');a.href='/media/'+c.file;a.download='scalemax-'+c.file+'.mp4';a.textContent='↓ Save';
   d.append(v,t,w,a);
   if(navigator.share){const sb=document.createElement('a');sb.href='#';sb.textContent='Share';sb.style.background='#2b2140';sb.style.color='#fff';sb.onclick=async e=>{e.preventDefault();try{const blob=await (await fetch('/media/'+c.file)).blob();await navigator.share({files:[new File([blob],'clip.mp4',{type:'video/mp4'})],title:c.title||'Clip'});}catch(x){}};d.append(sb);}
   $('clips').prepend(d);$('count').textContent=shown.size+' this session';

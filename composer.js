@@ -1,4 +1,4 @@
-// NeonClipping composer: the first screen is a link box, one big button and an Activity list.
+// ScaleMax composer: the first screen is a link box, one big button and an Activity list.
 // Everything else is grouped behind one "Advanced" button. It only moves existing elements (ids and listeners stay intact).
 (function () {
   const $ = id => document.getElementById(id);
@@ -21,9 +21,6 @@
     const known = new Set([importPanel, $('saved-edit')].concat(...groups.map(g => g.panels)));
     const rest = [...view.children].filter(e => /^(SECTION|DETAILS)$/.test(e.tagName) && e.classList.contains('panel') && !known.has(e));
     if (rest.length) groups.splice(3, 0, { key: 'search', label: '🔎 Transcript & review', panels: rest });
-
-    const head = importPanel.querySelector('.section-head h2');
-    if (head) head.innerHTML = 'Paste a link. <em>Get clips.</em>';
 
     // ---- Activity (what is running and what is waiting)
     const activity = document.createElement('section');
@@ -48,9 +45,17 @@
     const empty = document.createElement('div');
     empty.id = 'composer-empty';
     empty.className = 'composer-empty';
-    empty.innerHTML = '<b>Your clips will appear here</b><span>Paste a YouTube, Twitch or Kick link above and press Make clips. Everything runs on this PC.</span>';
+    empty.innerHTML = '<span class="empty-clips-icon" aria-hidden="true">▷</span><b>No clips yet</b><span>Generated clips will appear here for review and download.</span>';
     const results = $('make-results');
-    if (results) results.after(empty);
+    if (results) {
+      const output = document.createElement('section');
+      output.className = 'workspace-output';
+      output.setAttribute('aria-labelledby', 'workspace-output-title');
+      output.innerHTML = '<div class="workspace-output-head"><h2 id="workspace-output-title">Generated clips</h2><button type="button" class="workspace-library">Open library <span aria-hidden="true">↗</span></button></div>';
+      output.querySelector('.workspace-library').onclick = () => document.querySelector('[data-view="library"]').click();
+      output.append(results, empty);
+      adv.after(output);
+    }
 
     // messages written to the status line are mirrored under the link box (the export bar is inside a tab now)
     const composerNote = document.createElement('div');
@@ -73,7 +78,7 @@
     const queueLink = document.createElement('button');
     queueLink.type = 'button';
     queueLink.className = 'linklike queue-add-link';
-    queueLink.textContent = '＋ Add to queue instead (runs after the current job)';
+    queueLink.textContent = 'Add to queue';
     const row = importPanel.querySelector('.url-row');
     if (row) { row.after(queueLink); queueLink.after(composerNote); }
     queueLink.onclick = async () => {
@@ -90,6 +95,9 @@
     groups.forEach(g => {
       const pane = document.createElement('div');
       pane.className = 'pane';
+      pane.id = 'advanced-panel-' + g.key;
+      pane.setAttribute('role', 'tabpanel');
+      pane.setAttribute('aria-labelledby', 'advanced-tab-' + g.key);
       pane.hidden = true;
       g.panels.filter(Boolean).forEach(p => pane.append(p));
       if (g.key === 'frame') { const bar = view.querySelector('.export-bar'); if (bar) pane.append(bar); }
@@ -99,20 +107,43 @@
       tab.type = 'button';
       tab.className = 'tab';
       tab.textContent = g.label;
+      tab.id = 'advanced-tab-' + g.key;
       tab.setAttribute('role', 'tab');
-      tab.onclick = () => open(open.current === g.key ? '' : g.key);
+      tab.setAttribute('aria-controls', pane.id);
+      tab.setAttribute('aria-selected', 'false');
+      tab.tabIndex = -1;
+      tab.onclick = () => open(g.key);
       tab.dataset.key = g.key;
       tabs.append(tab);
     });
 
     function open(key) {
-      open.current = key;
       Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== key; });
-      tabs.querySelectorAll('.tab').forEach(t => { const on = t.dataset.key === key; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+      tabs.querySelectorAll('.tab').forEach(tab => {
+        const on = tab.dataset.key === key;
+        tab.classList.toggle('on', on);
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
       adv.classList.toggle('opened', !!key);
       if (key) setAdvanced(true);
     }
-    open.current = '';
+    tabs.addEventListener('keydown', event => {
+      const items = [...tabs.querySelectorAll('.tab')];
+      const current = items.indexOf(event.target);
+      if (current === -1) return;
+      const targets = {
+        ArrowLeft: (current + items.length - 1) % items.length,
+        ArrowRight: (current + 1) % items.length,
+        Home: 0,
+        End: items.length - 1,
+      };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      const tab = items[targets[event.key]];
+      open(tab.dataset.key);
+      tab.focus();
+    });
     function setAdvanced(on) {
       tabs.hidden = !on;
       toggle.setAttribute('aria-expanded', on);

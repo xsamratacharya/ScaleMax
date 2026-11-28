@@ -29,7 +29,7 @@ __pycache__/
 !docs/*.md
 !install.ps1
 !install.sh
-!NeonClipping-Setup.bat
+!ScaleMax-Setup.bat
 !docs/.nojekyll
 !docs/*.mp4
 
@@ -77,3 +77,6 @@ __pycache__/
 !NOTICE
 !CLA.md
 !CONTRIBUTING.md
+
+!workspace.css
+!scalemax-preview.webp

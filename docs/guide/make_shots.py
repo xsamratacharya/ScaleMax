@@ -1,10 +1,11 @@
-"""Takes the guide screenshots of a running NeonClipping (http://127.0.0.1:8770) and draws numbered markers and arrows on them.
+"""Takes the guide screenshots of a running ScaleMax (http://127.0.0.1:8770) and draws numbered markers and arrows on them.
 
 Needs: the app running, Python packages playwright and pillow, Google Chrome installed, and a demo clip made from a fake source
 (see build_guides.py header). Output: img/<name>.jpg plus img/shots.json (marker order per shot), used by build_guides.py.
 Re-run this whenever the screen changes so the guides do not go stale.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).parent
 OUT = HERE / 'img'
 OUT.mkdir(exist_ok=True)
-BASE = __import__('os').environ.get('GUIDE_BASE', 'http://127.0.0.1:8791')   # a CLEAN instance with its own empty data folder, never your real one
+BASE = os.environ.get('GUIDE_BASE', 'http://127.0.0.1:8791')   # a CLEAN instance with its own empty data folder, never your real one
 DPR = 1.5
 PINK = (255, 61, 110)
 
@@ -75,8 +76,10 @@ def annotate(path, boxes, sides=None):
 
 def main():
     keep = {}
+    browser_path = os.environ.get('GUIDE_BROWSER')
     with sync_playwright() as p:
-        br = p.chromium.launch(channel='chrome', headless=True)
+        browser = {'executable_path': browser_path} if browser_path else {'channel': 'chrome'}
+        br = p.chromium.launch(**browser, headless=True)
         ctx = br.new_context(viewport={'width': 1600, 'height': 900}, device_scale_factor=DPR)
         page = ctx.new_page()
         page.on('dialog', lambda d: d.accept())
@@ -132,7 +135,7 @@ def main():
 
         def updates():
             fresh()
-            page.evaluate("()=>{const b=document.getElementById('update-bar'); if(b){b.hidden=false; const t=document.getElementById('update-text'); if(t) t.textContent='A new version of NeonClipping is ready.';}}")
+            page.evaluate("()=>{const b=document.getElementById('update-bar'); if(b){b.hidden=false; const t=document.getElementById('update-text'); if(t) t.textContent='A new version of ScaleMax is ready.';}}")
             page.wait_for_timeout(500)
         setups['updates'] = updates
 

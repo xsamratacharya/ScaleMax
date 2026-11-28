@@ -11,7 +11,7 @@ from unittest.mock import patch
 # This standalone integration check must never read or modify a creator's library.
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        os.environ.update(NEONCLIPPING_DATA_DIR=tmp, NEONCLIPPING_NO_AUTOUPDATE='1')
+        os.environ.update(SCALEMAX_DATA_DIR=tmp, SCALEMAX_NO_AUTOUPDATE='1')
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
         import app
         from fastapi.testclient import TestClient

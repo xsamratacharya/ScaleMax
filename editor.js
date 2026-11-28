@@ -119,7 +119,7 @@
         if (!response.ok) throw new Error('Could not make the reaction GIF.');
         const objectUrl = URL.createObjectURL(await response.blob());
         const download = document.createElement('a');
-        download.href = objectUrl; download.download = 'NeonClipping-reaction.gif'; download.click();
+        download.href = objectUrl; download.download = 'ScaleMax-reaction.gif'; download.click();
         setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
       } catch (error) {
         note(error.message);
@@ -560,7 +560,7 @@
       const result = await req('/editor-export', { file });
       const download = document.createElement('a');
       download.href = result.download;
-      download.download = 'NeonClipping-editing-tracks.zip';
+      download.download = 'ScaleMax-editing-tracks.zip';
       download.click();
       note('Editing tracks ready. Extract the ZIP and import the XML.');
     } catch (error) {
@@ -629,10 +629,14 @@
   function init() {
     if ($('clip-editor-view')) return; const nav = document.querySelector('[data-view=library]'); if (!nav) return;
     build();
-    const btn = document.createElement('button'); btn.className = 'nav'; btn.type = 'button'; btn.id = 'nav-clip-editor'; btn.innerHTML = '✎ &nbsp; Editor'; nav.after(btn);
+    const btn = document.createElement('button'); btn.className = 'nav'; btn.type = 'button'; btn.id = 'nav-clip-editor'; btn.innerHTML = '<span class="nav-icon nav-editor" aria-hidden="true">✎</span> Editor'; nav.after(btn);
     const views = ['editor-view', 'library-view', 'youtube-view', 'creators-view', 'clip-editor-view'];
-    btn.onclick = () => { document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x === btn)); views.forEach(v => { const el = $(v); if (el) el.hidden = v !== 'clip-editor-view'; }); show(); };
-    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { $('clip-editor-view').hidden = true; btn.classList.remove('active'); if (playing) togglePlay(); }));
+    btn.onclick = () => { document.querySelectorAll('.nav').forEach(x => {
+      x.classList.toggle('active', x === btn);
+      if (x === btn) x.setAttribute('aria-current', 'page');
+      else x.removeAttribute('aria-current');
+    }); window.scrollTo(0, 0); views.forEach(v => { const el = $(v); if (el) el.hidden = v !== 'clip-editor-view'; }); show(); };
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { $('clip-editor-view').hidden = true; btn.classList.remove('active'); btn.removeAttribute('aria-current'); if (playing) togglePlay(); }));
     window.openInEditor = id => { btn.click(); setTimeout(() => openClip(id), 50); };
   }
   if (document.readyState === 'complete') setTimeout(init, 500); else window.addEventListener('load', () => setTimeout(init, 500));

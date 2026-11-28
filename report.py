@@ -8,13 +8,14 @@
 Nothing is sent automatically. Video links, file paths with user names, e-mails, IP addresses and token-like values are removed
 before anything is shown, saved to the log or shared. Never read here: video files, transcripts, cookies, browser data.
 """
+from scalemax_env import brand_env
 from pathlib import Path
 import json, os, platform, re, subprocess, sys, time, urllib.parse, urllib.request
 
 ROOT = Path(__file__).resolve().parent
-DATA = Path(os.environ.get('NEONCLIPPING_DATA_DIR', str(ROOT / 'data')))
+DATA = Path(brand_env('SCALEMAX_DATA_DIR', str(ROOT / 'data')))
 REPO = 'iamajmeena/neonclipping'
-DEFAULT_REPORT_URL = ''            # set after deploying tools/report-worker (or use NEONCLIPPING_REPORT_URL / data/report.json)
+DEFAULT_REPORT_URL = ''            # set after deploying tools/report-worker (or use SCALEMAX_REPORT_URL / data/report.json)
 LOG_MAX = 200_000                  # bytes; the log is trimmed to its newest half when it grows past this
 SEND_MAX = 24_000                  # characters sent in a direct report
 ISSUE_BODY_MAX = 5_500             # characters in the pre-filled issue (URLs over ~8k fail)
@@ -122,7 +123,7 @@ def environment():
         info['js_runtime'] = ','.join(_y.js_runtimes()) or 'none (YouTube may hide some qualities)'
     except Exception:
         info['js_runtime'] = 'unknown'
-    info['browser_login_set'] = bool(os.environ.get('NEONCLIPPING_COOKIES_BROWSER') or (DATA / 'youtube_cookies.txt').exists()
+    info['browser_login_set'] = bool(brand_env('SCALEMAX_COOKIES_BROWSER') or (DATA / 'youtube_cookies.txt').exists()
                                      or (DATA / 'ytdl.json').exists())      # yes/no only, never the cookies
     return info
 
@@ -130,7 +131,7 @@ def environment():
 def diagnostics(note='', errors=8):
     """The exact text the user sees and shares. Redacted again here so nothing slips through."""
     env = environment()
-    lines = ['NeonClipping diagnostics (links, user names, e-mails and IPs removed)', '']
+    lines = ['ScaleMax diagnostics (links, user names, e-mails and IPs removed)', '']
     lines += [f'{k}: {redact(v)}' for k, v in env.items()]
     errs = recent_errors(errors)
     lines += ['', f'recent errors ({len(errs)}):']
@@ -153,7 +154,7 @@ def issue_url(note='', title=''):
 
 
 def report_url():
-    url = os.environ.get('NEONCLIPPING_REPORT_URL', '')
+    url = brand_env('SCALEMAX_REPORT_URL', '')
     if not url:
         try:
             url = json.loads((DATA / 'report.json').read_text(encoding='utf-8')).get('url', '')
@@ -170,7 +171,7 @@ def send(note=''):
         return False, 'Direct sending is not set up in this build. Use the GitHub issue or the download option.'
     payload = json.dumps({'text': diagnostics(note)[:SEND_MAX], 'sent': time.strftime('%Y-%m-%d'),
                           'kinds': sorted({e.get('kind') for e in recent_errors(20) if e.get('kind')})}).encode('utf-8')
-    req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json', 'User-Agent': 'NeonClipping-report'})
+    req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json', 'User-Agent': 'ScaleMax-report'})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
             return (200 <= r.status < 300), ('Sent. Thank you!' if 200 <= r.status < 300 else f'The collector answered {r.status}.')

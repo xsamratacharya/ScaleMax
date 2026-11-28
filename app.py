@@ -1,9 +1,9 @@
+from scalemax_env import brand_env
 from pathlib import Path
 from contextlib import asynccontextmanager
 import json, subprocess, uuid, threading, shutil
 import sys
 import time
-import os
 import compat    # first: PyAV 19 shim and a portable FFmpeg when none is installed
 import ytdl      # then: keeps yt-dlp fresh before it is imported, and handles YouTube's bot check
 import report    # local error log + "Report a problem"
@@ -28,13 +28,13 @@ import curation
 import clip_effects
 import facecam_detect
 ROOT=Path(__file__).resolve().parent
-DATA=Path(os.environ.get('NEONCLIPPING_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
+DATA=Path(brand_env('SCALEMAX_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
 @asynccontextmanager
 async def lifespan(application):
  try:yield
  finally:application.processing_queue.close()
 
-app=FastAPI(lifespan=lifespan)
+app=FastAPI(title="ScaleMax", lifespan=lifespan)
 state={}
 import watchdog;watchdog.start(state,report.log_error)      # flags a job that has not moved for 15 minutes and logs where it waits
 def probe(p):
@@ -80,14 +80,14 @@ def cover_image(id:str):
  return FileResponse(path,media_type='image/jpeg')
 @app.get('/assets/{name}')
 def assets(name:str):
- if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','studio.js','composer.js','composer.css','sidebar.js','library.js','right-bar.js','right-bar.css','editor.js','editor.css','capdraw.js','modes.js','modes.css','campaigns.js','campaigns.css','youtube-feed.js','youtube-feed.css'):raise HTTPException(404)
+ if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','studio.js','composer.js','composer.css','sidebar.js','library.js','right-bar.js','right-bar.css','editor.js','editor.css','capdraw.js','modes.js','modes.css','campaigns.js','campaigns.css','youtube-feed.js','youtube-feed.css','workspace.css','scalemax-preview.webp'):raise HTTPException(404)
  return FileResponse(ROOT/name)
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):
  if not id.isalnum() or kind not in ('srt','ass','vtt'):raise HTTPException(404)
  p=DATA/(id+'.'+kind)
  if not p.exists():raise HTTPException(404)
- return FileResponse(p,filename='neonclipping-'+id+'.'+kind)
+ return FileResponse(p,filename='scalemax-'+id+'.'+kind)
 @app.get('/library')
 def library():
  records=[]
@@ -103,7 +103,7 @@ def library():
       import learn;wt_=st_.get('weights_used') if isinstance(st_.get('weights_used'),dict) else learn.DEFAULT
       sc_=min(99,round(100*learn.score(st_['features'],{k:float(wt_.get(k,learn.DEFAULT[k])) for k in learn.FEATURES})))
      except Exception:sc_=None
-    records.append({'score':sc_,'score_parts':st_.get('viral_parts') or {},'id':f.stem,'title':j.get('settings',{}).get('title') or 'NeonClipping clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),**app.reedit_metadata(f.stem,j,groups)})
+    records.append({'score':sc_,'score_parts':st_.get('viral_parts') or {},'id':f.stem,'title':j.get('settings',{}).get('title') or 'ScaleMax clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),**app.reedit_metadata(f.stem,j,groups)})
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
@@ -253,7 +253,7 @@ def start_export(b,job=None):
   except Exception as e:
    import friendly;plain,original=friendly.explain(str(e)[-900:]);state[job]={'status':'error','error':plain,'error_detail':original}
  threading.Thread(target=work,daemon=True).start();return {'job':job}
-try:LIVE_AUTO_HOURS=max(.25,float(os.environ.get('NEONCLIPPING_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
+try:LIVE_AUTO_HOURS=max(.25,float(brand_env('SCALEMAX_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
 except ValueError:LIVE_AUTO_HOURS=3.0
 PAD=15.0        # keep editable context around audio-first highlights; export still trims the selected range
 FAST_OVER=600   # seconds: longer videos go audio-first, short ones are downloaded whole
@@ -826,13 +826,13 @@ def supporters():
 
 @app.get('/donate')
 def donate():
- """Optional donate links (donate.json or NEONCLIPPING_DONATE_RAZORPAY / NEONCLIPPING_DONATE_PAYPAL). Only https links are served; nothing is unlocked by donating."""
+ """Optional donate links (donate.json or SCALEMAX_DONATE_RAZORPAY / SCALEMAX_DONATE_PAYPAL). Only https links are served; nothing is unlocked by donating."""
  cfg={}
  try:cfg=json.loads((ROOT/'donate.json').read_text(encoding='utf-8'))
  except (OSError,ValueError):pass
  out={}
  for k in ('razorpay','paypal'):
-  v=str(os.environ.get('NEONCLIPPING_DONATE_'+k.upper()) or cfg.get(k) or '').strip()
+  v=str(brand_env('SCALEMAX_DONATE_'+k.upper()) or cfg.get(k) or '').strip()
   if v.startswith('https://') and len(v)<300 and ' ' not in v:out[k]=v
  return out
 
@@ -915,7 +915,7 @@ def report_info(note:str=''):
 @app.get('/report/download')
 def report_download(note:str=''):
  from fastapi.responses import PlainTextResponse
- return PlainTextResponse(report.diagnostics(note,errors=40),headers={'Content-Disposition':'attachment; filename="neonclipping-diagnostics.txt"'})
+ return PlainTextResponse(report.diagnostics(note,errors=40),headers={'Content-Disposition':'attachment; filename="scalemax-diagnostics.txt"'})
 @app.post('/report/send')
 def report_send(b:dict):
  if b.get('consent') is not True:raise HTTPException(400,'Tick the box to allow sending first.')
@@ -932,20 +932,20 @@ def readiness_fix(body:dict):
  if compat.ffmpeg_ready():return {'ok':True,'detail':'FFmpeg is already available.'}
  try:ok=bool(compat.ensure_ffmpeg())
  except Exception as e:raise HTTPException(502,'Could not download FFmpeg (no internet?): '+str(e)[-150:])
- return {'ok':ok,'detail':'FFmpeg installed.' if ok else 'FFmpeg could not be installed. Run NeonClipping-Setup.bat again.'}
+ return {'ok':ok,'detail':'FFmpeg installed.' if ok else 'FFmpeg could not be installed. Run ScaleMax-Setup.bat again.'}
 
 @app.get('/readiness')
 def readiness():
- """One-line health of everything NeonClipping needs, each with a plain fix, shown at the top of the page."""
+ """One-line health of everything ScaleMax needs, each with a plain fix, shown at the top of the page."""
  import compat,ytdl,encoders,smart
  items=[]
  def add(key,label,ok,detail,fix=''):items.append({'key':key,'label':label,'ok':bool(ok),'detail':detail,'fix':fix})
- add('ffmpeg','FFmpeg',compat.ffmpeg_ready(),'found' if compat.ffmpeg_ready() else 'not found','Run NeonClipping-Setup.bat again, or install it with: winget install Gyan.FFmpeg')
+ add('ffmpeg','FFmpeg',compat.ffmpeg_ready(),'found' if compat.ffmpeg_ready() else 'not found','Run ScaleMax-Setup.bat again, or install it with: winget install Gyan.FFmpeg')
  try:enc=encoders.describe()
  except Exception:enc='libx264'
  add('encoder','Encoder',True,{'h264_nvenc':'NVIDIA GPU','h264_amf':'AMD GPU','h264_qsv':'Intel GPU','h264_videotoolbox':'Apple GPU'}.get(enc,'CPU'))
  runtimes=sorted(ytdl.js_runtimes())
- add('youtube','YouTube',bool(runtimes),'JS runtime: '+', '.join(runtimes) if runtimes else 'no JS runtime','Install Deno (winget install DenoLand.Deno) so YouTube shows every quality, then restart NeonClipping.')
+ add('youtube','YouTube',bool(runtimes),'JS runtime: '+', '.join(runtimes) if runtimes else 'no JS runtime','Install Deno (winget install DenoLand.Deno) so YouTube shows every quality, then restart ScaleMax.')
  model=smart._model(False)
  add('ai','AI model',bool(model),(model[6:]+' (cloud)') if model and model.startswith('cloud:') else (model or 'Ollama not running (optional)'),'Optional: install Ollama and run: ollama pull llama3.2:3b for smarter titles and moment picking.')
  try:free=shutil.disk_usage(DATA).free/1024**3
@@ -1062,7 +1062,7 @@ import studio_plans
 studio_plans.attach(app,DATA,probe)
 
 if __name__=='__main__':
- lan=os.environ.get('NEONCLIPPING_LAN')=='1'      # phone remote: listen on the home network (PIN required, see phone.py); default is this PC only
+ lan=brand_env('SCALEMAX_LAN')=='1'      # phone remote: listen on the home network (PIN required, see phone.py); default is this PC only
  if lan:
-  import phone as _ph;print('Phone access ON. Open one of these on your phone (same Wi-Fi):',', '.join(f"http://{ip}:{os.environ.get('NEONCLIPPING_PORT','8770')}/m" for ip in _ph.lan_ips()) or '(no Wi-Fi address found)')
- uvicorn.run(app,host='0.0.0.0' if lan else '127.0.0.1',port=int(os.environ.get('NEONCLIPPING_PORT','8770')))
+  import phone as _ph;print('Phone access ON. Open one of these on your phone (same Wi-Fi):',', '.join(f"http://{ip}:{brand_env('SCALEMAX_PORT','8770')}/m" for ip in _ph.lan_ips()) or '(no Wi-Fi address found)')
+ uvicorn.run(app,host='0.0.0.0' if lan else '127.0.0.1',port=int(brand_env('SCALEMAX_PORT','8770')))

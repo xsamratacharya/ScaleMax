@@ -1,20 +1,20 @@
-# NeonClipping
+# ScaleMax
 
 **Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.**
 
-NeonClipping turns long YouTube / Twitch / Kick videos (or your own MP4) into vertical, captioned clips with a title and hook for each. Everything runs on your machine: no account, no subscription, no upload.
+ScaleMax turns long YouTube / Twitch / Kick videos (or your own MP4) into vertical, captioned clips with a title and hook for each. Everything runs on your machine: no account, no subscription, no upload.
 
 [![Star on GitHub](https://img.shields.io/github/stars/iamajmeena/neonclipping?style=for-the-badge&logo=github&label=Star%20on%20GitHub)](https://github.com/iamajmeena/neonclipping) [![Instagram](https://img.shields.io/badge/Follow-%40iamajmeena-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/iamajmeena/)
 
-🌐 **Website with one-click Windows setup:** <https://iamajmeena.github.io/neonclipping/>
+See the [ScaleMax setup page](docs/index.html) for installation and usage.
 
-**Made by [Ajay K Meena](https://www.instagram.com/iamajmeena/)** (Director, DOP, colorist, DaVinci Resolve educator, Jaipur). If NeonClipping saves you time, please ⭐ star the repo and follow [@iamajmeena](https://www.instagram.com/iamajmeena/) on Instagram.
+**Original project by [Ajay K Meena](https://www.instagram.com/iamajmeena/)** (Director, DOP, colorist, DaVinci Resolve educator, Jaipur). If ScaleMax saves you time, please ⭐ star the repo and follow [@iamajmeena](https://www.instagram.com/iamajmeena/) on Instagram.
 
 **Clip an 85-minute stream in 97 seconds, 100% locally, with zero API cost.** (measured, see [How it finds good moments](#how-it-finds-good-moments))
 
-### NeonClipping compared with other clippers
+### ScaleMax compared with other clippers
 
-| | **NeonClipping** | OpusClip (cloud) | Docker-based self-hosted clippers (SupoClip, OpenShorts, Reelsaw) |
+| | **ScaleMax** | OpusClip (cloud) | Docker-based self-hosted clippers (SupoClip, OpenShorts, Reelsaw) |
 |---|---|---|---|
 | Where it runs | Your PC, nothing uploaded | Their servers | Your machine or server |
 | Cost | Free, no account, no credits | Subscription / credits | Free (some need an LLM API key or Docker setup) |
@@ -28,10 +28,11 @@ NeonClipping turns long YouTube / Twitch / Kick videos (or your own MP4) into ve
 
 ![demo](docs/demo.gif)
 
-![UI](docs/neonclipping-ui.jpg)
+![UI](docs/scalemax-ui.jpg)
 
-📘 **Guides (Hindi + English, PDF):** [English](docs/NeonClipping-Guide-English.pdf) · [हिंदी](docs/NeonClipping-Guide-Hindi.pdf)  
-🤖 **Let an AI agent install it for you:** copy [docs/NEONCLIPPING-AGENT-SETUP-PROMPT.txt](docs/NEONCLIPPING-AGENT-SETUP-PROMPT.txt) into Claude Code, Codex CLI or Cursor.
+📘 **Guides (Hindi + English, PDF):** [English](docs/ScaleMax-Guide-English.pdf) · [हिंदी](docs/ScaleMax-Guide-Hindi.pdf)
+
+🤖 **Let an AI agent install it for you:** copy [docs/SCALEMAX-AGENT-SETUP-PROMPT.txt](docs/SCALEMAX-AGENT-SETUP-PROMPT.txt) into Claude Code, Codex CLI or Cursor.
 
 ## How it finds good moments
 
@@ -109,17 +110,16 @@ Run the portable regression tests with `python -m unittest discover -s tests -v`
 
 ## Install
 
-**Easiest (Windows):** download [`NeonClipping-Setup.bat`](https://github.com/iamajmeena/neonclipping/releases/latest/download/NeonClipping-Setup.bat) from the [website](https://iamajmeena.github.io/neonclipping/) or the Releases page and double-click it. It checks your PC, installs Python and FFmpeg if missing, installs NeonClipping into `%LOCALAPPDATA%\NeonClipping`, creates a Desktop shortcut and opens the app. Mac/Linux: `install.sh` (new, not yet tested on a real Mac). Or follow the steps below.
+**Windows:** open [ScaleMax-Setup.bat](ScaleMax-Setup.bat) from this source folder. It installs dependencies, puts the app in `%LOCALAPPDATA%\ScaleMax`, creates a Desktop shortcut, and opens the app. **Mac/Linux:** run `bash install.sh` from this source folder to install into `~/ScaleMax`, or start directly with the commands below.
 
 Requirements: Python 3.10 to 3.13 (the newest Python often has no wheels for the speech/vision packages yet; the Mac/Linux installer picks a supported one for you), FFmpeg on PATH. Optional but recommended: [Ollama](https://ollama.com) with `ollama pull llama3.2:3b` for AI titles, hooks and scores (without it clips are picked by the audio/motion score), and an NVIDIA GPU for NVENC and faster-whisper.
 
 ```bash
-git clone https://github.com/iamajmeena/neonclipping
-cd neonclipping
+# From the ScaleMax source folder
 # Windows
 ./run.ps1
 # Linux / macOS
-./run.sh
+bash run.sh
 ```
 
 Open <http://127.0.0.1:8770>, paste a link, press **⚡ Make clips**.
@@ -130,11 +130,11 @@ Optional GPU speech model support (only used when a video has no YouTube caption
 .venv/bin/pip install nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"
 ```
 
-Set `NEONCLIPPING_CPU=1` to force CPU. Set `NEONCLIPPING_PORT=9000` to use another port.
+Set `SCALEMAX_CPU=1` to force CPU. Set `SCALEMAX_PORT=9000` to use another port.
 
-**Mac / Linux / no NVIDIA GPU:** the video encoder is chosen by what works on your computer: NVIDIA NVENC, then Apple VideoToolbox, then the CPU encoder (x264). Force one with `NEONCLIPPING_ENCODER=nvenc|videotoolbox|x264`. The speech model skips the GPU attempt when no CUDA GPU exists and runs on the CPU. `install.sh` and the unit tests run automatically on macOS, Ubuntu and Windows machines for every change (see the *Actions* tab); the maintainer has not yet tried the Mac installer on his own Mac, so tell us if it misbehaves (Report a problem).
+**Mac / Linux / no NVIDIA GPU:** the video encoder is chosen by what works on your computer: NVIDIA NVENC, then Apple VideoToolbox, then the CPU encoder (x264). Force one with `SCALEMAX_ENCODER=nvenc|videotoolbox|x264`. The speech model skips the GPU attempt when no CUDA GPU exists and runs on the CPU. `install.sh` and the unit tests run automatically on macOS, Ubuntu and Windows machines for every change (see the *Actions* tab); the maintainer has not yet tried the Mac installer on his own Mac, so tell us if it misbehaves (Report a problem).
 
-**Settings (environment variables):** `NEONCLIPPING_LIVE_AUTO_HOURS` (default 3) and `NEONCLIPPING_MIN_FREE_GB` (default 8) control the unattended creator-watch live sessions; a manual Live clipping session has no time cap and no disk guard.
+**Settings (environment variables):** `SCALEMAX_LIVE_AUTO_HOURS` (default 3) and `SCALEMAX_MIN_FREE_GB` (default 8) control the unattended creator-watch live sessions; a manual Live clipping session has no time cap and no disk guard.
 
 ## How it is built
 
@@ -150,16 +150,16 @@ Set `NEONCLIPPING_CPU=1` to force CPU. Set `NEONCLIPPING_PORT=9000` to use anoth
 
 ## Live clipping (while the stream is on)
 
-Paste a Twitch channel link or a YouTube Live link into the **Live clipping** panel and press Start. NeonClipping records the stream (Streamlink), reads chat anonymously, counts messages in 10 s buckets and cuts a clip around every chat spike (chat velocity more than 2.5 sigma and 2.5x the 5-minute baseline). The clip starts about 24 s *before* the spike, because chat reacts after the moment. It then gets captions, a hook and title, your layout and facecam boxes, and a viral score like any other clip. **Clip the last 30 s now** cuts on demand, **Stop** ends the session. It only works while the stream is live; for finished videos use Make clips.
+Paste a Twitch channel link or a YouTube Live link into the **Live clipping** panel and press Start. ScaleMax records the stream (Streamlink), reads chat anonymously, counts messages in 10 s buckets and cuts a clip around every chat spike (chat velocity more than 2.5 sigma and 2.5x the 5-minute baseline). The clip starts about 24 s *before* the spike, because chat reacts after the moment. It then gets captions, a hook and title, your layout and facecam boxes, and a viral score like any other clip. **Clip the last 30 s now** cuts on demand, **Stop** ends the session. It only works while the stream is live; for finished videos use Make clips.
 
 There is also a command-line version in `live/live_clip.py`.
 
 ## Creators (clip a streamer automatically)
 
-Add a Twitch name or a Twitch / YouTube channel link in the **Creators** panel. NeonClipping checks every minute; when that creator goes live it records the stream and clips the chat spikes, using the layout, facecam boxes and caption style you had selected when you added them (“Use my current layout” updates it). Clips appear under the creator and in My clips.
+Add a Twitch name or a Twitch / YouTube channel link in the **Creators** panel. ScaleMax checks every minute; when that creator goes live it records the stream and clips the chat spikes, using the layout, facecam boxes and caption style you had selected when you added them (“Use my current layout” updates it). Clips appear under the creator and in My clips.
 
 - One stream at a time (recording and rendering are heavy); other creators wait their turn.
-- NeonClipping must stay open. Unattended recordings stop after 3 hours (a new one starts if the creator is still live), stop when less than 8 GB of disk is free, and the big recording file is deleted after the last clip is cut.
+- ScaleMax must stay open. Unattended recordings stop after 3 hours (a new one starts if the creator is still live), stop when less than 8 GB of disk is free, and the big recording file is deleted after the last clip is cut.
 - Pressing **Stop** pauses that creator for 30 minutes; switching Auto off and on resumes at once.
 - Tested on Twitch (recording, chat spikes, clip, feed). YouTube channels are detected through yt-dlp; an auto-clipped YouTube stream was not run end to end.
 
@@ -184,8 +184,8 @@ Inspired by a mobile live-clipper shown in a creator's reel (that app is unrelea
 - **Clip length presets** 10 s / 20 s / 30 s / Auto: the clip starts a few seconds before the chat peak; "Clip now" cuts the same length from the live recording.
 - **Hook text** for live clips from the AI, the **stream title** (emoji removed) or your own text; **captions switch** (off = faster clips).
 - Live clips now also get the style options (template, logo, credit, outro, music, caption animation).
-- **Phone remote:** start NeonClipping with the *NeonClipping (phone access)* shortcut (`Start-NeonClipping-Phone.bat`, or set `NEONCLIPPING_LAN=1`). Under Live clipping it shows a Wi-Fi address and a 6-digit PIN. On a phone on the same Wi-Fi open that address (`/m`), enter the PIN, paste a YouTube Live or Twitch link, pick a length, watch the hype meter, press **Clip now**, and play / save / share the clips. On Android Chrome use "Add to Home screen" to get an app icon. The PC does all the work; the phone is only a remote.
-- **Safety:** phone access is off unless you start it that way (the server then listens on 127.0.0.1 only). Everything that is not the PC needs the PIN (after 5 wrong tries an address is locked for 10 minutes; "New PIN" logs every phone out). Even with the PIN a phone can only use the live, library, make, clips, feedback and creators routes: uploads, file tools, the queue and the PIN itself stay PC-only. Windows will ask once whether to allow NeonClipping on private networks: choose Allow for home Wi-Fi only.
+- **Phone remote:** start ScaleMax with the *ScaleMax (phone access)* shortcut (`Start-ScaleMax-Phone.bat`, or set `SCALEMAX_LAN=1`). Under Live clipping it shows a Wi-Fi address and a 6-digit PIN. On a phone on the same Wi-Fi open that address (`/m`), enter the PIN, paste a YouTube Live or Twitch link, pick a length, watch the hype meter, press **Clip now**, and play / save / share the clips. On Android Chrome use "Add to Home screen" to get an app icon. The PC does all the work; the phone is only a remote.
+- **Safety:** phone access is off unless you start it that way (the server then listens on 127.0.0.1 only). Everything that is not the PC needs the PIN (after 5 wrong tries an address is locked for 10 minutes; "New PIN" logs every phone out). Even with the PIN a phone can only use the live, library, make, clips, feedback and creators routes: uploads, file tools, the queue and the PIN itself stay PC-only. Windows will ask once whether to allow ScaleMax on private networks: choose Allow for home Wi-Fi only.
 - Not included: a native Android app (the phone page is a web page that works like one), live clipping that runs on the phone itself.
 
 ## Captions: YouTube's own, always
@@ -208,7 +208,7 @@ The **Find my facecam** chip (or "find it automatically when I press Make clips"
 
 ## Long streams with a free chatbot
 
-**AI parts** (below step 01): paste a YouTube link, NeonClipping splits the video's captions into ~25-minute parts and gives a copy-ready prompt per part. Paste each into any free chatbot, paste all answers back (JSON or lines like `12:30-13:10 title`), tick the moments and press Make clips: only those sections are downloaded and rendered. A chatbot given a 9-hour transcript in one go only reads the start; small parts fix that. Nothing is sent anywhere by NeonClipping; the chatbot step is manual.
+**AI parts** (below step 01): paste a YouTube link, ScaleMax splits the video's captions into ~25-minute parts and gives a copy-ready prompt per part. Paste each into any free chatbot, paste all answers back (JSON or lines like `12:30-13:10 title`), tick the moments and press Make clips: only those sections are downloaded and rendered. A chatbot given a 9-hour transcript in one go only reads the start; small parts fix that. Nothing is sent anywhere by ScaleMax; the chatbot step is manual.
 
 ## Report a problem (English + Hindi)
 
@@ -239,9 +239,9 @@ If a video only exists at 720p on YouTube (some new uploads and low-quality sour
 
 ## "Sign in to confirm you're not a bot" (YouTube bot check)
 
-Some connections get this from YouTube: shared or mobile-data internet, VPNs, office/hostel Wi-Fi, or an old downloader. NeonClipping handles it for you in this order, with no setup:
+Some connections get this from YouTube: shared or mobile-data internet, VPNs, office/hostel Wi-Fi, or an old downloader. ScaleMax handles it for you in this order, with no setup:
 
-1. **Keeps yt-dlp fresh.** Once a day at start-up it upgrades `yt-dlp[default]` (offline-safe). Turn off with `NEONCLIPPING_NO_AUTOUPDATE=1`.
+1. **Keeps yt-dlp fresh.** Once a day at start-up it upgrades `yt-dlp[default]` (offline-safe). Turn off with `SCALEMAX_NO_AUTOUPDATE=1`.
 2. **Retries in other YouTube modes** (TV, Safari, iOS, mobile web clients) instead of failing on the first block.
 3. **Shows one short message** with the fixes below instead of a long English error.
 
@@ -250,11 +250,11 @@ If YouTube still blocks you, pick one:
 | Fix | How |
 |---|---|
 | **Upload the MP4** | Use **Upload video** next to the link box. Always works. |
-| **Use your browser login** | Sign in to YouTube in Chrome (or Edge / Firefox / Brave), then start NeonClipping with `NEONCLIPPING_COOKIES_BROWSER=chrome`. PowerShell: `$env:NEONCLIPPING_COOKIES_BROWSER='chrome'; ./run.ps1`. Close the browser first if Windows says the cookie file is locked. |
-| **Use a cookies file** | Export `cookies.txt` from your browser and save it as `data/youtube_cookies.txt` (or point `NEONCLIPPING_COOKIES_FILE` at it). It stays on your computer. |
+| **Use your browser login** | Sign in to YouTube in Chrome (or Edge / Firefox / Brave), then start ScaleMax with `SCALEMAX_COOKIES_BROWSER=chrome`. PowerShell: `$env:SCALEMAX_COOKIES_BROWSER='chrome'; ./run.ps1`. Close the browser first if Windows says the cookie file is locked. |
+| **Use a cookies file** | Export `cookies.txt` from your browser and save it as `data/youtube_cookies.txt` (or point `SCALEMAX_COOKIES_FILE` at it). It stays on your computer. |
 | **Change network** | Home Wi-Fi instead of mobile data; turn the VPN off. |
 
-Cookies are only read when you set one of the options above; NeonClipping never reads your browser by itself. Use a throw-away Google account if you do not want your main one attached to automated downloads. Python 3.10 is deprecated by yt-dlp: use Python 3.11+ so updates keep arriving. Everything YouTube-related goes through [`ytdl.py`](ytdl.py).
+Cookies are only read when you set one of the options above; ScaleMax never reads your browser by itself. Use a throw-away Google account if you do not want your main one attached to automated downloads. Python 3.10 is deprecated by yt-dlp: use Python 3.11+ so updates keep arriving. Everything YouTube-related goes through [`ytdl.py`](ytdl.py).
 
 ## Honest limits
 
@@ -271,7 +271,7 @@ Cookies are only read when you set one of the options above; NeonClipping never 
 
 ## Support
 
-NeonClipping is free. If it saves you time you can ⭐ star the repo, follow [@iamajmeena](https://www.instagram.com/iamajmeena/), or optionally donate via Razorpay (UPI / cards): <https://rzp.io/rzp/JN41CpW>. The app also has a ♥ Donate button. Nothing is ever locked behind a donation.
+ScaleMax is free. If it saves you time you can ⭐ star the repo, follow [@iamajmeena](https://www.instagram.com/iamajmeena/), or optionally donate via Razorpay (UPI / cards): <https://rzp.io/rzp/JN41CpW>. The app also has a ♥ Donate button. Nothing is ever locked behind a donation.
 
 ## Credits and inspiration
 
@@ -279,7 +279,7 @@ Design ideas studied from open-source clippers: [PeakCut](https://github.com/haz
 
 ## License
 
-**AGPL-3.0** (from 24 November 2026). See [LICENSE](LICENSE) and [NOTICE](NOTICE). You may use, study, change and share NeonClipping; if you share a changed version or run it for others as a website or service, you must publish your full source code under the AGPL-3.0 too. Versions released before 24 November 2026 stay under MIT. Contributions need the [CLA](CLA.md) (see [CONTRIBUTING](CONTRIBUTING.md)). For a commercial licence, contact the author. The NeonClipping name and logo are the project's brand.
+**AGPL-3.0** (from 24 November 2026). See [LICENSE](LICENSE) and [NOTICE](NOTICE). You may use, study, change and share ScaleMax; if you share a changed version or run it for others as a website or service, you must publish your full source code under the AGPL-3.0 too. Versions released before 24 November 2026 stay under MIT. Contributions need the [CLA](CLA.md) (see [CONTRIBUTING](CONTRIBUTING.md)). For a commercial licence, contact the author. ScaleMax uses its own name and artwork. See NOTICE for the original project and its contributors.
 
 ## What changed on 2026-11-21
 
@@ -292,9 +292,7 @@ Design ideas studied from open-source clippers: [PeakCut](https://github.com/haz
 
 ## Updating
 
-NeonClipping now updates itself. When a new version is on GitHub, a green banner appears at the top of the page; press **Update now**, or leave it and it updates automatically after a short countdown when nothing is running. Your clips, settings and downloaded models are kept, one backup of the replaced files stays in `.update-backup/`, and the app restarts by itself.
-
-If you installed an older version, run `NeonClipping-Setup.bat` once more to get this feature. After that no re-install is needed. A git checkout is never touched by the updater (use `git pull`).
+In-app updates for packaged copies require `SCALEMAX_UPDATE_REPO=owner/repo` pointing to a repository that publishes ScaleMax. When an update is available, the banner offers **Update now**. The updater keeps clips, settings and downloaded models, saves replaced files in `.update-backup/` and restarts the app. For a source checkout, use the repository that supplied your ScaleMax source. The upstream link is provided for attribution.
 
 ## Look and feel of the opening heading
 
@@ -302,27 +300,28 @@ Pick **Heading look** in step 04: *Impact* (default: big bold text, one accent w
 
 ## Cloud AI (optional)
 
-A slow PC without a GPU can use a cloud model instead of Ollama for scoring moments and writing titles and hooks. Open **Cloud AI (optional)** on the page, pick a provider (Groq, OpenRouter, Gemini, OpenAI or LM Studio), paste your key, press **Test connection**, tick **Use Cloud AI** and Save. Scoring sends candidate transcript text. Timeline planning sends the selected transcript and edit instruction. These AI calls send text only. The key is stored in `data/llm.json` on your computer and is never shown again. Speech-to-text still uses YouTube's captions or the local model. Environment variables `NEONCLIPPING_LLM_BASE_URL`, `NEONCLIPPING_LLM_MODEL` and `NEONCLIPPING_LLM_KEY` also work.
+A slow PC without a GPU can use a cloud model instead of Ollama for scoring moments and writing titles and hooks. Open **Cloud AI (optional)** on the page, pick a provider (Groq, OpenRouter, Gemini, OpenAI or LM Studio), paste your key, press **Test connection**, tick **Use Cloud AI** and Save. Scoring sends candidate transcript text. Timeline planning sends the selected transcript and edit instruction. These AI calls send text only. The key is stored in `data/llm.json` on your computer and is never shown again. Speech-to-text still uses YouTube's captions or the local model. Environment variables `SCALEMAX_LLM_BASE_URL`, `SCALEMAX_LLM_MODEL` and `SCALEMAX_LLM_KEY` also work.
 
 ### Local MCP connector
 
-Start NeonClipping, then configure your MCP client with command `uv` and arguments `run`, `--script`, and the absolute path to `neon_mcp.py`. The stdio connector uses the local server on port 8770 (override with NEONCLIPPING_PORT). It provides create_clips, batch_status, resume_batch, list_clips, export_clip and download_clip. Downloads are written to your Downloads/NeonClipping folder.
+Start ScaleMax, then configure your MCP client with command `uv` and arguments `run`, `--script`, and the absolute path to `scalemax_mcp.py`. The stdio connector uses the local server on port 8770 (override with SCALEMAX_PORT). It provides create_clips, batch_status, resume_batch, list_clips, export_clip and download_clip. Downloads are written to your Downloads/ScaleMax folder.
 
 
 ### Timeline studio and batch recovery
 
 In **My clips → Timeline studio**, add a library export, the current source or a local video. Select a segment, set its in and out points, or seek and split at the playhead. Move segments up to reorder. Undo and redo apply to the current editing session. The cut list survives a page reload in the same browser. Render and review produces the final 1080×1920 MP4. Export parts writes a separate numbered video for each segment.
 
-Prepare a transcript to plan a topic, recap, numbered series or teaser. Edit by instruction can select, reorder, punch in on a passage or apply the selected B-roll source. AI plans use the text model selected in NeonClipping. Manual cuts, spoken um/uh removal, speaker estimation and beat effects also work locally. Select B-roll for a segment, or configure optional stock search with NEONCLIPPING_PEXELS_KEY. Music is optional and ducks under the source audio. Review the rendered MP4 for the complete audio, freezes and effects mix.
+Prepare a transcript to plan a topic, recap, numbered series or teaser. Edit by instruction can select, reorder, punch in on a passage or apply the selected B-roll source. AI plans use the text model selected in ScaleMax. Manual cuts, spoken um/uh removal, speaker estimation and beat effects also work locally. Select B-roll for a segment, or configure optional stock search with SCALEMAX_PEXELS_KEY. Music is optional and ducks under the source audio. Review the rendered MP4 for the complete audio, freezes and effects mix.
 
 **Resume interrupted batch** restores the last failed Make job in this browser. Queue Retry also reuses a saved checkpoint. Saved source metadata, audio and selected passages are reused as available. Missing files must be recovered or the batch started anew.
 
 ### Direct platform publishing
 
-Set the developer application credentials on the PC running NeonClipping, then open **My clips → Publish a clip → Connect account**. For each enabled platform, replace PLATFORM in NEONCLIPPING_PLATFORM_CLIENT_ID and NEONCLIPPING_PLATFORM_CLIENT_SECRET with YOUTUBE, INSTAGRAM or TIKTOK. Use the TikTok client key as its client ID. Register the exact callback URL. The default is http://127.0.0.1:8770/social-callback. Set NEONCLIPPING_PLATFORM_REDIRECT_URI for a different approved callback. On a custom redirect, paste the complete returned URL into Finish connection. The local app exchanges the code and stores renewable credentials in the OS credential store. An optional NEONCLIPPING_PLATFORM_TOKEN overrides the stored connection. Update an expired environment token yourself.
+Set the developer application credentials on the PC running ScaleMax, then open **My clips → Publish a clip → Connect account**. For each enabled platform, replace PLATFORM in SCALEMAX_PLATFORM_CLIENT_ID and SCALEMAX_PLATFORM_CLIENT_SECRET with YOUTUBE, INSTAGRAM or TIKTOK. Use the TikTok client key as its client ID. Register the exact callback URL. The default is http://127.0.0.1:8770/social-callback. Set SCALEMAX_PLATFORM_REDIRECT_URI for a different approved callback. On a custom redirect, paste the complete returned URL into Finish connection. The local app exchanges the code and stores renewable credentials in the OS credential store. An optional SCALEMAX_PLATFORM_TOKEN overrides the stored connection. Update an expired environment token yourself.
 
 - YouTube uses the upload and read-only scopes. Choose the channel visibility before submitting.
 - Instagram uses Instagram Login for professional accounts, with basic, publish and insights permissions. Give Meta a publicly accessible HTTPS URL for the exact exported Reel. The local server does not host that file publicly.
 - TikTok uses Login Kit and the Content Posting API. Available visibility choices come from the connected creator account. Configure the scopes user.info.basic, video.publish and video.list. For a public rollout, confirm your app's platform approvals.
 - The queue must be running at the scheduled time. A late start runs due jobs once the queue resumes. Cancel a waiting post in the publishing panel. An ambiguous submission is marked for checking on the platform to avoid an automatic duplicate.
 - Refresh metrics on submitted posts. After at least six sufficiently viewed posts on one account and two examples in a duration bucket, comparable engagement can adjust future candidate ranks by at most three percentage points. Local star ratings continue to work separately.
+# ScaleMax

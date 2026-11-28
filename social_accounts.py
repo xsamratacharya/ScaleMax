@@ -1,9 +1,9 @@
 """Local account authorization via the platform's own consent screen."""
+from scalemax_env import brand_env
 import base64
 import hashlib
 import json
 import logging
-import os
 import secrets
 import threading
 import time
@@ -27,28 +27,32 @@ lock=threading.RLock()
 
 def config(platform):
     if platform not in PROVIDERS:raise ValueError("Unknown platform.")
-    prefix="NEONCLIPPING_"+platform.upper()+"_"
-    client=os.getenv(prefix+"CLIENT_ID")
-    redirect=os.getenv(prefix+"REDIRECT_URI","http://127.0.0.1:"+os.getenv("NEONCLIPPING_PORT","8770")+"/social-callback")
+    prefix="SCALEMAX_"+platform.upper()+"_"
+    client=brand_env(prefix+"CLIENT_ID")
+    redirect=brand_env(prefix+"REDIRECT_URI","http://127.0.0.1:"+brand_env("SCALEMAX_PORT","8770")+"/social-callback")
     if not client:raise ValueError("Set "+prefix+"CLIENT_ID for your developer app.")
     uri=urlparse(redirect)
     if uri.scheme!="https" and not (uri.scheme=="http" and uri.hostname in ("127.0.0.1","localhost")):
         raise ValueError("Register an HTTPS or loopback callback URL.")
-    return client,os.getenv(prefix+"CLIENT_SECRET",""),redirect
+    return client,brand_env(prefix+"CLIENT_SECRET",""),redirect
 
 
 def vault(platform,value=None):
     try:
         import keyring
-        if value is None:return json.loads(keyring.get_password("NeonClipping Social",platform) or "{}")
-        keyring.set_password("NeonClipping Social",platform,json.dumps(value))
+        if value is None:
+            saved = keyring.get_password("ScaleMax Social", platform)
+            if saved is None:
+                saved = keyring.get_password("NeonClipping Social", platform)
+            return json.loads(saved or "{}")
+        keyring.set_password("ScaleMax Social",platform,json.dumps(value))
     except Exception:
         raise ValueError("Install keyring and unlock the OS credential store, or configure a platform token in the environment.") from None
 
 
 def begin(platform):
     client,_,redirect=config(platform)
-    if os.getenv("NEONCLIPPING_"+platform.upper()+"_TOKEN"):
+    if brand_env("SCALEMAX_"+platform.upper()+"_TOKEN"):
         raise ValueError("An environment token supplies this account. Remove it before connecting a different account.")
     vault(platform)
     state=secrets.token_urlsafe(32)
@@ -105,7 +109,7 @@ def finish(raw):
 
 def access_token(platform):
     if platform not in PROVIDERS:raise ValueError("Unknown platform.")
-    env=os.getenv("NEONCLIPPING_"+platform.upper()+"_TOKEN")
+    env=brand_env("SCALEMAX_"+platform.upper()+"_TOKEN")
     if env:return env
     with lock:
         record=vault(platform)
@@ -160,10 +164,10 @@ def attach(app):
 
     @app.get("/social-callback")
     def callback():
-        return HTMLResponse("""<!doctype html><meta name="referrer" content="no-referrer"><title>NeonClipping account</title>
+        return HTMLResponse("""<!doctype html><meta name="referrer" content="no-referrer"><title>ScaleMax account</title>
         <p id="message">Connecting your account…</p><script>
         const redirect=location.href;history.replaceState(null,'',location.pathname);
         fetch('/social/authorize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({redirect})})
-        .then(async r=>{const v=await r.json();document.getElementById('message').textContent=r.ok?'Account connected. Return to NeonClipping and check the account.':v.detail;})
+        .then(async r=>{const v=await r.json();document.getElementById('message').textContent=r.ok?'Account connected. Return to ScaleMax and check the account.':v.detail;})
         .catch(()=>document.getElementById('message').textContent='The local app could not finish authorization.');
         </script>""",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"})

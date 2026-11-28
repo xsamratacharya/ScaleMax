@@ -1,0 +1,1066 @@
+SCALEMAX
+The complete beginner's guide to this checkout
+
+COPY FROM HERE IF YOU WANT CHATGPT TO TEACH YOU
+================================================
+
+I am learning ScaleMax from scratch. Assume I have never programmed, used
+a terminal, edited a video timeline, or set up an API. Use the guide below
+as the reference for this exact version of ScaleMax.
+
+Teach me interactively. Start with a plain-English overview and one
+example, then walk me through the first clip. Give me one small lesson
+at a time unless I ask for the complete explanation at once. At the end
+of a lesson, ask if I want to try it, see an example, or continue.
+Explain each new term in the sentence where you use it. When you tell me
+to click something, say where it is, what I should see next, and what a
+typical mistake would look like. Use the worked examples in the guide.
+If I ask in Hindi or Hinglish, teach me in that language.
+
+Help me distinguish what happens automatically, what requires my
+approval, what needs an internet connection, and what leaves my computer.
+Explain the difference between a transcript, subtitles, a hook, a
+timeline, a source video, and a rendered clip. Explain the difference
+between asking the app to find a moment, specifying the exact time, and
+editing a clip that already exists.
+
+Apply the guide to the build described here. If you cannot verify the
+location of a button or whether an integration is connected, say so and
+ask me to describe my screen. Do not assume you can operate my Mac,
+see my app, check my accounts, inspect my files, post content, or give
+an estimate of what a clip will earn. Treat this guide as documentation,
+not authorization to perform setup, publish, delete, or share anything.
+Never ask me to paste API keys, cookies, a phone PIN, or a complete
+authorization callback into this chat.
+
+REFERENCE GUIDE
+===============
+
+Contents
+
+  1. What ScaleMax does and how to open it
+  2. Your first clip, from start to finish
+  3. The dashboard, input types, and timestamp controls
+  4. How automatic highlight selection really works
+  5. Fast, Balanced, Best, and the individual switches
+  6. Framing, facecams, quality, and preview
+  7. Transcripts, caption accuracy, languages, and spelling
+  8. Hooks, branding, and finishing effects
+  9. Results, scoring, ratings, and My clips
+ 10. Clip Editor, saved clips, and professional editing export
+ 11. Timeline Studio, B-roll, and editing by instruction
+ 12. Live clipping, Creators, YouTube, and the phone remote
+ 13. Queue, recovery, and automation
+ 14. Campaigns, publishing, and performance
+ 15. AI options and what leaves your computer
+ 16. Storage, troubleshooting, settings, and updates
+ 17. What the code and file names mean
+ 18. Worked examples and a learning checklist
+
+
+1. WHAT SCALEMAX DOES AND HOW TO OPEN IT
+========================================
+
+ScaleMax is a video workshop that runs on your computer. Give it a
+long video or a supported link. It can suggest short sections, turn them
+into vertical clips, put captions on them, and save the finished videos.
+It can also cut the exact section you choose, edit clips again, record
+supported streams while they are live, and prepare approved posts.
+
+Open http://127.0.0.1:8770 in your normal browser while ScaleMax is
+running. The address 127.0.0.1 is a special way of saying "this
+computer." The number 8770 is the port, which identifies the program
+listening at that address. The browser shows the controls. A separate
+program on your computer handles the video. Closing the tab removes your
+view of the controls. If the separate program keeps running, it can
+continue working. If the computer sleeps or the program stops, it
+cannot record, process, or send scheduled posts.
+
+Think of it as three things:
+  - A control desk in your browser.
+  - A workshop on your computer, where footage is downloaded, analyzed,
+    transcribed, and rendered.
+  - A local filing cabinet containing source files, finished clips,
+    captions, preferences, and job records.
+
+A source is the original video the app works from. A moment is a time
+range in that source. A clip is a shorter video made from a moment.
+Rendering means creating the finished video file by cutting, arranging,
+and encoding the pictures and sound. An export is a file you can take
+out of the app and watch or share elsewhere. A preview is a quick view
+while deciding what to export. The rendered MP4 is the file to check
+before sharing.
+
+Basic clipping works without a ScaleMax account. Online video retrieval,
+connected AI, stock footage, publishing, and other connected tools have
+their own requirements. This checkout is based on the open-source
+NeonClipping project by Ajay K Meena. ScaleMax has its own branding and
+carries the original attribution and license.
+
+
+2. YOUR FIRST CLIP, FROM START TO FINISH
+=======================================
+
+1. Open the app and select Create clips.
+2. Start with a short MP4 you are allowed to use, ideally one with clear
+   speech. Click Upload video and choose it. "Upload" here copies the file
+   from your browser to the ScaleMax program on your computer. You can
+   also paste a direct link to an individual YouTube, Twitch, or Kick
+   replay if the service makes the video accessible.
+3. Leave the mode on Fast to start. If you want to look at a linked
+   source and adjust framing before generating, click Get preview.
+   Make clips can start from the link directly.
+4. Open Advanced if you want to choose a clip count and length. For a
+   short learning exercise, ask for two clips of about 15 to 35 seconds.
+   The count is a target. There may be fewer distinct usable moments.
+5. Choose a layout. For a wide talking-head video with no separate
+   webcam overlay, start with Blurred fill to keep the whole picture or
+   Fill screen for a closer crop. For a gaming stream with a webcam in
+   the corner, choose a camera layout and check that the camera box is
+   over the webcam.
+6. Choose caption language and style. Leave captions enabled if you want
+   words visible in the MP4. Use Hinglish to show Hindi speech in Roman
+   letters, Hindi for Devanagari, or choose the language actually spoken.
+7. Click Make clips. Watch Activity and the progress message. Expect
+   stages such as reading source information, downloading, finding
+   moments, preparing a clip, and rendering the export. A first local
+   transcription can pause while a speech model is downloaded.
+8. Play each result. Check that the opening makes sense, the framing
+   shows the right person or action, the captions match the speech,
+   and the ending finishes the thought. Use My clips to return later.
+9. Use Edit clip if something needs changing. Export again and play the
+   new result. Use Download MP4 to save a copy somewhere you control.
+
+You can create a vertical MP4 and manually upload it to a social app.
+The direct publishing panel is a separate, optional workflow.
+
+
+3. THE DASHBOARD, INPUT TYPES, AND TIMESTAMP CONTROLS
+====================================================
+
+Create clips is the main workspace. The link box, Upload video, Get
+preview, Make clips, and the processing modes are the shortest route to
+an export. Add to queue instead creates a waiting job. The Activity area
+shows current work, queued work, and errors. The collapsible right-hand
+preview has quick controls for common layout, captions, heading, and
+output options as well as progress. Advanced opens groups such as Clip
+options, Frame & layout, Captions & heading, Transcript & review, Style
+extras, and Streams & tools. Some panels appear only after importing a
+source or choosing a feature.
+
+My clips lists successful saved exports. You can play or download them,
+open the Clip Editor, select clips in bulk, use Timeline Studio, and
+prepare publishing drafts. The Editor navigation can appear after you
+open a saved clip. YouTube is a viewer for public streams and recent
+uploads. Creators is the watchlist for people you want the computer to
+monitor. Campaigns shows external opportunities. Settings includes
+tools such as automation, AI setup, and making a shortcut. Storage,
+Updates, and Report a problem are separate controls.
+
+There are several ways to tell the app what to cut:
+
+  - Whole source. Give Make clips an individual finished video or a
+    local file and let it look for highlights.
+  - Exact interval. Enter an explicit time range in transcript focus,
+    or From and To in Only a part of the video. If the valid From/To
+    range is up to 180 seconds, Make clips treats it as the exact clip.
+    For example, 00:08:10 to 00:08:42 means those 32 seconds. An explicit
+    time is different from a request to look for clips near that time.
+  - Search inside a longer interval. A longer From/To range directs the
+    finder to that part. For online source section imports, the current
+    interface advertises up to two hours at once. Whole long sources
+    follow separate download rules described in section 4.
+  - Search by words or meaning. Use the focus brief to describe what
+    you want, for example "quiet explanations about defensive
+    positioning." Use required and excluded phrases as stricter
+    filters. When several required phrases are supplied, at least one
+    must match; an excluded phrase rules that candidate out. These
+    checks depend on the transcript and its spelling. An empty result
+    can mean there were no matches.
+  - Preview and pick manually. Import, look at candidate frames or play
+    the source, draw the desired boxes, adjust start/end, preview, and
+    export that portion. Transcript Explorer can jump straight to words
+    you select.
+  - Pick moments elsewhere. The AI parts tool can produce transcript
+    prompts for a separate chatbot. Paste its proposed time ranges back
+    and select which ones to make.
+  - Capture an active stream. Use Live clipping for an ongoing stream,
+    or use YouTube or Creators to find a live source. Replay links belong
+    in the ordinary recording workflow once the stream ends.
+
+A time code such as 1:02:15 means one hour, two minutes, and fifteen
+seconds. In one screen you may be using time in the original source. In
+another you may be using time inside the short clip. A subtitle at
+00:05 in a clip that started at 08:10 appears at about 08:15 in the
+source. Confusing these clocks is a common editing mistake.
+
+The Make clips backend caps ordinary automatic requests at 12 clips.
+The usual starting count is four. In the backend, automatic minimum
+length is at least five seconds and the maximum-length setting is
+bounded to 10–180 seconds. A supplied moment list follows a separate
+path with its own limits. The source can always be shorter than your
+requested duration. Some ranges are adjusted to sentence boundaries,
+while explicit intervals can keep their requested boundaries.
+
+
+4. HOW AUTOMATIC HIGHLIGHT SELECTION REALLY WORKS
+=================================================
+
+A. Identify the source.
+ScaleMax reads basic details such as duration and whether a link is
+live. It looks for available captions and other signals. Get preview
+can fetch initial frames and start fetching information early. Cached
+imports and captions can save time. A higher source-quality request can
+necessitate a fresh download.
+
+B. Decide how much footage to fetch.
+For an uploaded file the footage is already on your computer. For many
+short links and Best/full-scan runs, ScaleMax works on the downloaded
+video. For an online recording longer than ten minutes without Full
+video scan, it typically takes an audio-first path. By default, online
+videos over two hours also use the audio-first path even if full scan
+was selected. The app gets the audio and available text first, can
+inspect small video samples for leading candidates, then fetches the
+higher-quality sections needed for the chosen moments. Some audio
+download formats fall back to a combined stream if necessary. The
+threshold for very long sources can be configured.
+
+C. Propose possible time ranges.
+The app measures a jump in loudness against nearby audio, energy
+associated with a raised voice, and other changes. It can also include
+sounds such as impact-like bursts, transcript phrases and story cues,
+and available replay or chat signals. It may propose sections across
+the source so that a quiet explanation can compete with a shout.
+Motion, cuts, flashes, and red/blue flicker can provide additional
+evidence. Those measurements can fire for effects, transitions, or
+unrelated movement.
+
+D. Judge candidates using the enabled tools.
+A text model can read the candidate's words and judge whether the
+passage has context, a reaction, an insight, or a payoff. It can propose
+a title and opening heading. Depending on settings it can read adjacent
+context, compare candidates together, or search through more of the
+transcript. The rules and models can miss jokes, misread sarcasm, and
+overvalue familiar signals. With no usable text model, rule-based
+scoring and titles or hooks drawn from the material can still work.
+
+E. Refine the selection and boundaries.
+ScaleMax ranks, tests transcript focus and phrase filters, and tries to
+avoid giving you near-duplicates or overlapping clips. When it has
+enough timed words, it can move the start and end toward meaningful
+speech boundaries within the length settings. It may skip a largely
+frozen/idle screen and show the skipped result for manual recovery when
+that option is available. It can use the sound in a downloaded section
+to line it up with the original timeline if the section started a little
+before the requested cut.
+
+F. Prepare and render each clip.
+The app obtains the chosen section, resolves the camera and game crop,
+gets or generates timed words as needed, and builds a set of video and
+audio instructions. FFmpeg cuts and combines the layers, applies
+captions and effects, mixes sound, and writes the MP4. The app saves
+clip information beside that export, exposes its preview and downloads,
+and updates Activity. Each clip can succeed or fail independently.
+A batch with failures can retain its completed files.
+
+The label Viral is an internal score. Think "how promising did the
+signals make this look?" Factors shown may include energy, action,
+words, and AI judgement, with an editorial breakdown such as hook,
+engagement, value, and shareability. These numbers describe the app's
+rank, not a percentage chance of views. Verify the opening, the payoff,
+and any factual claims in the text yourself.
+
+
+5. FAST, BALANCED, BEST, AND THE INDIVIDUAL SWITCHES
+===================================================
+
+Fast is the default starting point. Balanced adds more AI transcript
+work. Best adds the full video scan where the source permits it and
+more comparison work. The app sometimes calls Best "deep" in internal
+settings. "Moment mix" is a different control. Balanced moment mix
+combines action and speech, Action favours activity, and Dialogue
+favours speech, story, insights, and humour. You can run Fast mode with
+Dialogue moment mix, for example. Best caption accuracy is another
+separate choice, described in section 7.
+
+What runs lets you override individual features. A switch being on means
+the app can use that stage when it has the needed data or model.
+Feature tiles display relative effort.
+
+On by default in the three processing modes:
+  - Hinglish captions. Converts eligible Hindi text to Roman lettering
+    when appropriate for the chosen language.
+  - Your words. Reuses saved corrections for names and words.
+  - Clean endings. Tries to finish on a thought instead of cutting in
+    the middle of a phrase.
+  - Game aware. Uses known game names from your input, title, or channel
+    context to guide labels and hashtags. It is not watching and
+    identifying every game event.
+  - Post text. Suggests description, hashtags, and caption emphasis.
+  - Most replayed. Uses available replay activity from the source.
+  - Game sounds. Treats impact-like audio as a possible cue.
+  - Chat replay. Tries to read a finished stream's chat when available,
+    using spikes and patterns as supporting context. Fast caps how
+    long it waits for this optional signal.
+  - Skip frozen screens. Screens out likely idle/video-slate sections.
+  - Compare the best. Asks a configured model to compare leading
+    candidates when available.
+
+On by default in Balanced and Best:
+  - AI spelling fix. A text model suggests guarded corrections to
+    caption words. Review names and numbers yourself.
+  - AI reads everything. Searches broadly across transcript chunks for
+    useful sections that a pure audio scan might miss.
+
+On by default in Best:
+  - Fair comparing. Checks leading candidates in two orders to reduce
+    the influence of which candidate a model reads first.
+  - Full video scan. Adds whole-video motion/cut analysis for eligible
+    sources. It can cost time, disk space, and bandwidth.
+
+Optional, normally off:
+  - Verify facecam. A compatible local image model can inspect a crop.
+  - Facecam reactions. In Best mode, an optional sampled-image reaction
+    cue may contribute if a visible face is present.
+  - Visual review. A separate transcript/review control can ask a
+    compatible local Gemma image model to describe three sampled frames.
+    The descriptions are evidence about those frames. They can be
+    uncertain and do not establish what happened between frames.
+
+
+6. FRAMING, FACECAMS, QUALITY, AND PREVIEW
+=========================================
+
+Framing means deciding what part of the original picture people see.
+Cropping removes the edges. A layout decides where each selected part
+goes in the output. In a stream, the facecam is the small presenter
+camera visible inside the original video. The gameplay box is the area
+of the game you want to show. The source boxes and the final layout are
+two separate decisions.
+
+There are 11 native layouts:
+  1. Face + gameplay. Camera above gameplay.
+  2. Gameplay + face. Camera below gameplay.
+  3. Blurred fill. Shows the complete main image over a blurred copy.
+  4. Fill screen. Fills the output with a centre crop.
+  5. Gameplay only. Uses the game crop with no separate camera layer.
+  6–9. Camera top-left, top-right, bottom-left, or bottom-right.
+       These float a selected camera above the gameplay layer.
+ 10. Circle camera. A circular foreground camera crop.
+ 11. Side by side. Camera and gameplay in separate columns.
+
+Start with a corner preset if it matches your source. Move or resize
+the boxes if it doesn't. Select No facecam for sources without a
+separate overlay. The Face size setting controls how much of the
+output the camera occupies where the layout allows it. Find my facecam
+samples source frames, looks for a stable camera-shaped region, and
+checks for a face with a small local YuNet model. If the screen border
+blends with the game, a person is obscured, or the webcam moves, it can
+miss or misplace the box. Automatic search is different from manually
+choosing a corner and from the interview speaker tool in Timeline Studio.
+
+Output shape options include vertical 9:16, square 1:1, portrait 4:5,
+landscape 16:9, and 3:4. 1080 × 1920 is the usual vertical output at
+the default export setting. Safe-area guides show positions where a
+platform's overlays might cover your words or a face. They are preview
+guides, not graphics added to your exported clip.
+
+Download quality is the quality ceiling requested from the video site.
+The menu includes 360p, 480p, 720p, 1080p, 1440p, and 2160p, with
+1080p the default. A video only available at 720p cannot become a
+genuine 4K source. Export resolution is the size of your finished
+canvas. The available export sizes are labelled 720, 1080, and 2160
+and scale with the selected shape. Frame rate is pictures per second.
+The app supports automatic frame rate and options for 24, 30, or
+60 fps. Higher settings can increase file size and processing time and
+cannot recover detail missing from the original.
+
+Preview is good for placement, captions, and composition. Always play
+the final MP4 to check timing, transitions, sound level, and visual
+effects. Preview and final rendering use different playback machinery.
+
+
+7. TRANSCRIPTS, CAPTION ACCURACY, LANGUAGES, AND SPELLING
+========================================================
+
+A transcript is the speech written as text. Timed captions attach start
+and end times to phrases or individual words so that the right text
+appears at the right moment. A transcript can help the app search long
+recordings, choose moments, and write headings even if you turn off
+the visible captions.
+
+For suitable YouTube videos, the default path uses available
+time-coded source captions. If those captions are absent or unsuitable,
+or the source is a local file or a platform without usable caption
+data, ScaleMax can run faster-whisper locally. Whisper listens to the
+audio and turns speech into timed text. It may require a one-time
+model download. Best Hindi uses the larger local large-v3 model even
+where you might otherwise use source captions. It can take much
+longer, especially on a CPU. Music, heavy accents, shouting, people
+talking over each other, and poor mics can produce mistakes.
+
+Automatic language detection is available. The language menu contains
+Hinglish, Hindi, English, and 50 additional choices including Bengali,
+Tamil, Telugu, Gujarati, Marathi, Urdu, Arabic, Spanish, French,
+Portuguese, Chinese, Japanese, and Korean. Hinglish transliteration
+changes the writing system, for example क्या हाल है to "kya haal hai."
+It keeps the spoken language and word timing. Selecting English for a
+Hindi source is not a general-purpose translate or dub command. Dubbing
+would make a new spoken audio track; this build does not do that.
+The correct fonts must be installed for the chosen writing system, and
+right-to-left script rendering has basic support.
+
+Caption options:
+  - Burn in subtitles draws the words on the exported video. They will
+    remain visible when someone plays the MP4. Export again to change
+    them. Separate caption files are useful if a player or publishing
+    site lets a viewer toggle a caption track.
+  - Styles include Karaoke, TikTok, Pill, One word, Cinematic, Boxed,
+    Outlined, Comic, GTA Neon, Impact, Hormozi, MrBeast, and Clean.
+    Style names describe the appearance of text. They do not imply a
+    connection to the named creators or social platforms.
+  - Change the font, text size, active-word colour, outline, grouping,
+    maximum words per line, and height on screen. The active word is
+    the word being spoken at that instant. Save a caption profile to
+    reuse a look.
+  - Animation choices include word highlight, word pop-in, line pop-in,
+    one by one, build up, and full line.
+  - Import SRT, ASS, or WebVTT, or paste supported timed subtitle text.
+    SRT is a common plain-text format, ASS can describe richer styles,
+    and WebVTT is used by web players. If the imported file only times
+    entire phrases, the app estimates timing for the individual words.
+    Importing text does not necessarily reproduce the original file's
+    fonts and effects.
+  - Fix spelling, timings, word groups, splits and merges, or move a
+    track forward/backward when the interface offers those controls.
+    Add recurring word fixes to Your words or the glossary. These are
+    reusable rules on your computer. AI spelling correction is an
+    optional additional pass.
+
+Transcript Explorer works across the full source. Load, generate, or
+import a transcript, search for a word or phrase, and browse results.
+Select the first and last words of a useful passage to mark a range.
+The app caches full-source transcripts and can reuse them while the
+source still matches. A raw file without saved captions may need to
+be transcribed before search or advanced AI timeline planning can work.
+
+AI parts is a different path. For a finished YouTube video with
+captions, it gives you transcript prompts split into manageable parts,
+roughly 25 minutes per part under normal use. Copy a prompt to the
+chatbot yourself and ask it to return absolute clip time codes. Paste
+answers back as JSON or lines such as "12:30-13:10 a good title." Review
+accepted and rejected entries, then select the desired moments. ScaleMax
+does not make the external chat request for you. Sharing the transcript
+with that chatbot happens when you paste it there.
+
+
+8. HOOKS, BRANDING, AND FINISHING EFFECTS
+=========================================
+
+A title identifies the clip in your library or posting draft. A hook
+or opening heading is the line shown near the start to make a viewer
+want to keep watching. A description is supporting text you can copy
+for a post. Hashtags are tags such as #Gaming. An opening heading is
+separate from spoken captions and can be turned off or edited. The
+default display duration is eight seconds, adjustable from two to 60
+seconds. Available heading looks include Impact, Neon glow, Banner
+bar, and rounded Box. Improve opening heading can use the selected
+transcript to suggest a short, grounded title or question. The app tries
+to support suggestions with words from the passage. Read the result to
+verify the promise matches what actually happens.
+
+Style extras can change the wrapper around the clip:
+  - X-style light/dark post card, TikTok-style hook treatment, or a
+    Breaking news frame. You can enter a name, handle, or other text
+    required by the template. These are graphics inside a video.
+  - A rounded or padded background card over a blurred copy, colour,
+    gradient, or uploaded image, with options such as blur and dimming.
+  - An uploaded logo/watermark with corner, size and opacity controls.
+  - A credit line, including an automatic channel credit where known,
+    and an outro ribbon shown near the end.
+  - A background music bed with level controls and an optional rise
+    in the last seconds. A music bed is music underneath the original
+    voice. Use a track you are entitled to include.
+  - Reusable brand/caption presets. Where supported, save a look to
+    apply similar colours, fonts or heading choices to another export.
+
+The Clip Editor adds audio and timed effect controls. Depending on the
+chosen controls, it can adjust voice level, use timed mute or beep on
+matched words, cover/blur a mouth area where a suitable face crop is
+known, show a progress strip, add a loop-style ending, or place effects
+such as a bass hit, sweep, or flash. Review censoring against the words
+and audio because incorrect recognition or timings can miss the sound.
+These are separate from the Words to avoid review list.
+
+
+9. RESULTS, SCORING, RATINGS, AND MY CLIPS
+========================================
+
+As Make clips runs, finished results appear incrementally. A card can
+show the title, range, score, why it was selected, caution flags, a
+preview, and links for downloading or editing. Common outputs are MP4,
+a cover image, and SRT or WebVTT where available. A cover image is a
+still picture with the title, useful for selecting a thumbnail.
+The results or library may indicate Ready to post or Review first.
+These are editorial cues. You still decide whether the clip is accurate,
+usable and suitable for its audience.
+
+My clips reads the finished files and their records from disk. You can
+select several results, download a ZIP with the available clips and
+related exports, or delete selected items through the library. A ZIP
+is a single package containing multiple files. It can include a clip
+list along with media and related files. Saving a copy outside the app
+lets you keep it independently from cleanup in ScaleMax.
+
+Rating a clip one to five stars tells the local ranker what you liked.
+With at least eight distinct rated moments and useful rating and feature
+variation, the app can adjust the weight it gives different signals.
+Repeated ratings on the same moment update its latest preference for
+training purposes. Versions of the same moment share an identity.
+The rating history stays locally, and the app adjusts a small ranking
+model rather than retraining Whisper, Gemma, or a cloud model.
+
+
+10. CLIP EDITOR, SAVED CLIPS, AND PROFESSIONAL EDITING EXPORT
+============================================================
+
+Open My clips and choose Edit clip. A timeline is a strip that shows
+a video from start to end. The playhead is the pointer showing the
+current instant. In and out are the start and end of the chosen piece.
+
+  - Drag a piece edge or set in/out at the playhead to trim.
+  - Split a piece at the playhead to create two sections. You can
+    duplicate, remove, or reorder pieces, subject to the editor's
+    duration limits. Snapping to words helps place cuts near speech.
+  - Use Captions, Framing, Audio, and Effects to adjust the clip.
+    Reposition caption text on the preview, review the transcript,
+    customise style, or edit the selected camera and game areas.
+  - Apply a look to one clip or to the currently saved clips from the
+    same video where the changes are compatible with batch apply.
+    Each clip keeps its own time range and spoken words. Trim changes,
+    timed effects and custom word edits may require editing one clip
+    at a time.
+  - Export creates a new rendered file. The library can hide versions
+    superseded by an edit while earlier files remain on disk.
+    Updating the look can reuse the saved footage and words without
+    downloading and selecting moments again. Keep the saved source
+    segment or original source for operations that need to rebuild it.
+    Legacy clips may use a separate SRT to reconstruct an approximate
+    word track.
+
+Download editing tracks is for a separate video editor. On a compatible
+saved facecam/game layout, it can generate a ZIP with the gameplay
+video, a separate transparent facecam video, an editing timeline XML,
+and captions when available. A compatible editor such as Premiere Pro
+or DaVinci Resolve can import the XML. If it cannot find the video
+files, point it at the extracted media. A Reaction GIF is a short
+animated image from time near the playhead, useful for reactions.
+A GIF is an animated picture and carries no audio.
+
+
+11. TIMELINE STUDIO, B-ROLL, AND EDITING BY INSTRUCTION
+======================================================
+
+Timeline Studio is under My clips. It is for making a new video out of
+pieces, rather than simply adjusting the look of one saved clip. Add a
+library export, a current imported source, or a local file. Choose a
+piece, preview it, set its in/out times, split at the playhead, and
+reorder the pieces. Undo and redo apply to the editing session. The
+cut list is remembered in the same browser. It points to files on the
+computer rather than storing copies of the footage in the browser.
+
+B-roll is additional footage shown while the main story continues.
+For example, show a bridge while the speaker talks about the bridge.
+Import a second local file or, when configured with a Pexels key,
+search stock footage and download a selected clip. A punch-in is a
+short period of closer framing. You can adjust segment framing, timing,
+speed, and effects where the controls provide them. Background music
+can duck, which means lower its volume while the main voice is speaking.
+
+The Studio can help plan edits:
+  - Edit by instruction. Describe the desired passage, order, closer
+    framing, or where to use the selected B-roll. Review the proposed
+    edit before rendering.
+  - Numbered series, Topic picks, Recap, and Trailer. A configured
+    text model can propose cuts from available transcript passages.
+    Prepare the transcript first, or choose a captioned library clip
+    that already has the necessary words.
+  - Remove spoken um/uh. Uses detected filler-word times to propose
+    cuts. Listen for abrupt joins or missing syllables.
+  - Emphasize dialogue beats. Can propose visual emphasis around
+    important moments in the selected speech.
+  - Track interview speaker. Estimates visual speaker/face movement
+    on a selected range up to three minutes. Check its suggested
+    framing when people overlap, look away, or leave the shot.
+
+Render and review MP4 creates the assembled vertical 1080 × 1920
+video. Export segments as numbered parts creates separate videos.
+Check the final exports for sound continuity, alignment, and whether
+the B-roll represents the voice. Some previews approximate the rendered
+result. Planning proposes edit instructions. It does not invent
+missing filmed material.
+
+A separate local assistant route also interprets some supported edit
+requests with built-in rules and can ask a configured text model for
+a constrained plan. It validates the suggested actions. Treat any
+returned plan as a proposed edit inside the supported controls rather
+than an unrestricted agent that can operate your computer.
+
+
+12. LIVE CLIPPING, CREATORS, YOUTUBE, AND THE PHONE REMOTE
+==========================================================
+
+Live clipping works during a supported Twitch or YouTube stream.
+Start with the stream link in Live clipping. The computer records
+from when it connects and watches chat activity where available. It
+cannot obtain an earlier moment from the live recording if it never
+recorded that part. A finished replay, if available later, can be
+imported separately.
+
+The app counts messages in ten-second buckets and generally compares
+them with about five minutes of recent chat. It needs some history
+before spotting spikes. The code looks for at least eight messages in
+one bucket, a jump above both a variability threshold and roughly 2.5
+times normal activity, plus sufficient different participants where
+author counts are known. An automatic cooldown helps avoid repeatedly
+clipping the same spike. The clip window starts before the spike
+because viewers usually react after something happens. Automatic
+windows wait for the requested ending and enough recorded footage.
+A busy chat can still react to something off-screen; quiet or disabled
+chat may never trigger.
+
+The hype meter summarizes recent chat speed relative to the stream's
+normal speed. Choose Auto or a 10, 20, or 30 second clip length where
+available. Clip now uses the recently recorded window. You can choose
+chat-triggered clips or fixed intervals (2, 5, 10, or 15 minutes).
+Heading options include AI text, the stream title, or custom text.
+Captions and style choices affect rendering work. Stop ends recording.
+A live clip can go through the same general export and library path as
+other clips.
+
+Creators is an automatic watchlist. Add a supported Twitch or YouTube
+channel. The app checks periodically, approximately every minute, and
+can start recording when an enabled creator goes live. Only one live
+recording is handled at a time. Each creator can remember a layout and
+caption setup. Use my current layout updates that saved setup. Stopping
+an automatically watched stream pauses that creator for roughly half
+an hour. Toggle Auto to control whether ScaleMax starts on its own.
+By default, unattended recording has a three-hour session limit and an
+eight-GB free-space cutoff. If a creator remains live, a later session
+can start. These guards apply to unattended creator recording. Monitor
+the disk yourself in a manual session.
+
+The YouTube tab shows public live streams and recent videos from a
+built-in gaming list and saved YouTube creators. It caches results.
+You can browse recent or popular items. Popularity uses public views
+relative to age, not personal viewing history. Opening an item can
+hand it into live or replay clipping, or open the external site.
+Seeing a listing does not turn on automatic recording. Feed results
+can be stale or incomplete if the site does not respond.
+
+Phone remote is a browser page that controls the same computer from
+your phone. Normal startup listens on the computer only. Start in
+phone-access mode to allow trusted devices on the same Wi-Fi. On the
+computer, get the Wi-Fi address and six-digit PIN from the Live clipping
+section. On the phone, open that address with /m, enter the PIN, and
+use the available live, viewing, and save controls. The computer still
+does the recording, AI and rendering. The phone interface has limited
+access. It cannot use desktop-only tools such as local file upload,
+the queue, or phone configuration. Five wrong PIN attempts can lock
+that address out for ten minutes. New PIN invalidates current phone
+sessions. The Home Screen shortcut is a link to the web app; it still
+needs the running host. Use phone mode on a trusted network.
+
+
+13. QUEUE, RECOVERY, AND AUTOMATION
+==================================
+
+A job is one piece of work, for example one batch or export. A queue is
+a saved waiting list. Add to queue instead lets the app run eligible
+work in turn. A scheduled start is the earliest time a waiting job can
+start. Pause stops new queued jobs from starting. Cancel is for a
+waiting job. A job already rendering is not canceled by that button.
+You can retry eligible failed, canceled, or interrupted jobs.
+
+The persistent queue uses a local database. A restart can mark in-flight
+queued work interrupted. Resume interrupted batch can reuse a Make
+clips checkpoint containing the request, downloaded audio or source
+information, selected moments, and completed exports. The queue can
+also reuse a checkpoint when retrying. The app checks that required
+files still exist. If they were removed during cleanup, some steps
+may need to run again or the batch may need to be started over.
+Recovery is not a guarantee that every operation resumes at the exact
+video frame where it stopped.
+
+Under Settings, Automation can:
+  - Watch a folder. You choose the directory and a default mode and
+    clip count. When the app finds a supported finished recording and
+    its size has stopped changing, it copies it into app data and adds
+    a job to the normal queue. A recording must be finished and the
+    app and queue must be running. The watched file and the app's copy
+    can take separate disk space.
+  - Check Words to avoid. The recorded list can flag a match in the
+    caption text, title, hook, or description for review. The flag is
+    different from an automatic beep or mute.
+  - Send a webhook to a configured address. A webhook is a short data
+    message to another program saying a clip is ready. It can contain
+    the title, hook, score, description, hashtags, clip identifier and
+    review flags. The webhook does not upload the video.
+
+These jobs run on your computer, including when nobody is watching
+the browser. Close or pause the relevant automation when you do not
+want new work to start.
+
+
+14. CAMPAIGNS, PUBLISHING, AND PERFORMANCE
+==========================================
+
+Campaigns opens a panel of clipping opportunities and third-party
+links. Some entries come from the bundled catalog and some from a
+fetch of public offers, such as featured Content Rewards listings.
+An offer can show a total pool, a quoted rate, or campaign details.
+A pool is the total shown for that opportunity. A quoted rate, for
+example per thousand eligible views, is a campaign's displayed term,
+subject to its conditions. ScaleMax's catalog can cache these results
+and track some clicks locally. Links marked Affiliate may financially
+benefit the original project or referral owner. Read the external brief
+for eligible source material, platforms, hashtags, length, submission
+steps, and payment criteria. Using ScaleMax does not enroll you,
+submit a campaign entry, approve your clips, or guarantee payment.
+
+Publish a clip in My clips is optional. For each service, someone must
+register and configure a developer application, provide its client
+credentials to the machine, and connect the destination account
+through its consent screen. OAuth is the account authorization method:
+you approve limited permissions at the service, then ScaleMax receives
+a token to act within those permissions. The app can store renewable
+credentials in the operating system's credential store. An environment
+token can also be configured. The normal callback returns to
+http://127.0.0.1:8770/social-callback, or to a matching configured
+callback. Do not share the credentials or a callback containing a
+temporary code. Forget saved connection removes the local saved
+connection; account permissions can also be managed at the provider.
+
+The supported publishing paths in this code:
+  - YouTube. Upload a saved MP4 to the selected connected channel with
+    the requested visibility and relevant account permissions.
+  - Instagram. Use a supported professional account and the required
+    access. Provide a publicly reachable HTTPS video URL for that exact
+    Reel. Your local address and local clip download are not public
+    hosting. The connected platform fetches the supplied video URL.
+  - TikTok. Uses the creator account's supported visibility and length
+    limits. Review brand/paid partnership declarations where applicable.
+    The UI indicates that comments, duets, and stitches are disabled
+    on this upload path. Platform application permissions determine
+    what destinations and visibility options are available.
+
+Choose a finished export, platform, destination, visibility, and title
+or caption. You can set a date/time, minutes between posts, and a daily
+cap. Save a draft, review it, then approve it for the queue. A pending
+post can wait for its earliest time and available slot. Keep the app and
+queue running at that time. If you open it later, overdue approved work
+can run when the queue resumes. If an attempt might already have been
+accepted by the service, ScaleMax flags it to check on the platform.
+Confirm before retrying to avoid a duplicate. "Submitted" means the
+platform accepted the request, which can precede processing or public
+visibility.
+
+Refresh metrics for supported submitted posts. With at least six measured posts on a single account and at least 100
+views per example, the app groups clip lengths into 15-second bands.
+For a band with at least two examples, it
+can make a small duration-based ranking adjustment, capped at three
+percentage points. This is separate from your star ratings. Publishing
+availability, scopes, and platform approval depend on the connected
+account and provider configuration.
+
+
+15. AI OPTIONS AND WHAT LEAVES YOUR COMPUTER
+=============================================
+
+A model is a set of learned patterns a program uses for a task.
+ScaleMax uses different engines for different jobs.
+
+1. Speech recognition. Local faster-whisper converts audio into text
+   when suitable source captions are unavailable or explicitly
+   overridden. It may download a model at first use.
+2. Text judgement. Built-in rules can run without an external text
+   model. Ollama is an optional local program that runs a text model on
+   your computer. An available model can judge transcripts and write
+   hooks, titles, and some edit plans. Balanced/Dialogue can prefer a
+   supported local Gemma option when available. LM Studio can also
+   supply a local text endpoint through the compatible settings.
+3. Image checks. OpenCV and a local face model support motion/facecam
+   checks. Optional visual review uses a compatible local image model
+   to describe sampled frames. Face detection means "a face is present
+   in this area", not that the app knows the person's identity.
+4. Configured Cloud AI. Off initially. Open the optional settings to
+   choose a provider or compatible endpoint, model, and API key, test
+   the connection, then enable and save. The presets in this build
+   include Groq, Gemini, NVIDIA, Grok, OpenRouter, OpenAI, and local LM
+   Studio. A provider may have account, cost, or quota requirements.
+   When an external text provider is selected, it can receive transcript
+   excerpts or chunks, instructions, and context used in AI requests,
+   including timeline prompts. The text-model integrations do not send
+   your raw audio or video file with those prompts.
+5. AI parts with a separate chatbot. You manually send the text you
+   paste into that chatbot. ScaleMax receives the returned proposals
+   when you paste them into the app.
+
+Other connections have different purposes:
+  - Online source imports, captions, replay data, public feeds, and
+    live recording contact the respective video or chat service.
+  - YouTube may ask the downloader to sign in. Browser-cookie use is
+    explicitly configurable. Cookies are small records that can
+    represent an authenticated session. A cookies file can carry
+    account access, so keep it private. The app does not read a browser
+    login by default. For a download that keeps failing, use an MP4
+    you already have permission to use.
+  - A stock query goes to the stock footage service. Connected
+    publishing sends clip data and posting details to the destination
+    platform. Instagram can retrieve a video from the HTTPS URL you
+    supply. A webhook sends the configured event metadata.
+  - App or tool updates, model downloads, campaign listings, and some
+    external fonts or linked artwork involve network requests.
+  - A diagnostic export stays on disk until you share it. A prefilled
+    GitHub issue sends information to GitHub when you submit it. Direct
+    reporting sends the displayed diagnostics after you consent and
+    only works with a configured collector.
+
+An API is a structured way for one program to ask another to do
+something. An API key is a credential that identifies and authorizes
+calls against an account. ScaleMax stores optional AI settings locally
+in llm.json or reads the configured environment settings. Keeping a
+setting local does not stop the selected provider from receiving the
+requests made with it. Never paste your key, login cookies, or private
+transcript into a public issue or a teaching chat.
+
+
+16. STORAGE, TROUBLESHOOTING, SETTINGS, AND UPDATES
+==================================================
+
+The normal data folder is data inside the app directory. The sidebar
+Storage card shows disk usage, can open the folder, and offers cleanup
+plans. A contained project may have a different folder configured.
+Finished clips consume space alongside imported sources, short source
+sections, captions, model files, temp downloads, old versions, queued
+jobs, and browser-side preferences. Saving a clip and saving an
+editable project are different. Keep the original media when you want
+to render new changes later. Browser drafts and preferences are tied
+to that browser and address, so clearing browser site data can remove
+them without deleting the exported MP4s.
+
+Cleanup options can remove old partial downloads and temporary
+previews, older live recordings, unused source imports, or old clips.
+Read the cleanup preview before confirming. Removing linked source
+footage can leave a finished clip playable while making its next
+re-edit fail. You can configure a different storage directory when
+needed. Switching directories makes the app look there after restart;
+it does not automatically copy your existing footage. Active work can
+prevent cleanup or storage changes.
+
+Troubleshooting by symptom:
+  - Page will not open. Check that the program is running, that you
+    are using this computer or correctly configured phone mode, and
+    that the port matches the app. The endpoint /healthz provides a
+    basic status response. A green readiness line is more detailed.
+  - Link fails. Use a direct individual video address. Verify it is
+    accessible, check whether the stream is actually live, and try an
+    authorized local copy if the site blocks downloads. A missing
+    JavaScript runtime may limit download choices. yt-dlp retrieves
+    online media and may need updates independently of ScaleMax.
+  - No clips. Check the selected time range, count and length, any
+    required/excluded phrases, availability of speech, and whether
+    frozen-screen filtering is removing the likely windows.
+  - Captions do not match. Check the original speech language and
+    track. Import a better subtitle file, correct timings, or run the
+    local speech path where appropriate. Missing glyphs usually point
+    to a font with incomplete script coverage.
+  - Wrong game/face. Manually draw the correct boxes, switch the layout,
+    or change the game/context setting. Check the rendered version.
+  - The progress bar seems slow. Long source downloads, first model
+    downloads, speech recognition, visual analysis, 4K and final encoding
+    can take time. Check Activity and available disk. Use Fast and a
+    smaller working range when you want an easier first run.
+  - Processing stopped. Try Resume interrupted batch or Queue Retry
+    when appropriate. If the original media is missing, restore or
+    re-import it. An already-saved MP4 can still be played separately.
+  - Phone fails. Check that phone mode is enabled, both devices use the
+    same trusted Wi-Fi, the address is the computer's network address,
+    and you have the current PIN. The phone's 127.0.0.1 points to the
+    phone itself.
+  - Publishing fails. Check the account, platform permissions, approved
+    visibility, expiry, clip length, queue, and destination. If the app
+    says to check the platform, look for an existing post before retrying.
+
+Report a problem is bilingual (English and Hindi). It can show sanitized
+diagnostics, open a prefilled GitHub issue, download a text report, or
+send to a configured collector after consent. The diagnostics use tool
+versions and redacted error summaries. Review what you plan to share.
+A local watchdog can record stalled jobs in the diagnostic log; it does
+not replace the current work automatically.
+
+Settings can create a Desktop/Start Menu shortcut or use the browser's
+install-as-app feature. A browser-installed app still opens the local
+server. A source checkout like this one uses its local files. Packaged
+copies can use in-app updates when a ScaleMax repository is configured
+through SCALEMAX_UPDATE_REPO. The source checkout shows a source
+version status rather than updating itself from the upstream project.
+The local tools may independently download FFmpeg or update yt-dlp.
+Do not restart while important work is in progress.
+
+
+17. WHAT THE CODE AND FILE NAMES MEAN
+=====================================
+
+You never have to edit these files to use the app. They show where
+the features come from if you want ChatGPT to explain the engineering.
+
+Browser and program:
+  - index.html defines the desktop page. mobile.html defines the phone
+    remote. CSS files specify colours, position and appearance.
+  - JavaScript files, such as app.js, composer.js, modes.js, editor.js,
+    studio.js and right-bar.js, respond to clicks, display previews,
+    and ask the running local program to do work.
+  - Python is the language that runs the video-processing program.
+    app.py is the main entry. It starts a FastAPI service with Uvicorn.
+    FastAPI defines commands accessible by address. Uvicorn listens
+    for browser requests and forwards them to the Python code.
+  - A request is a message such as "start this batch." A response might
+    contain a job ID. An ID is a unique label that lets the browser
+    ask for that exact job's progress. GET mostly means read a
+    resource, while POST often submits an action or configuration.
+    /make starts a batch, /make/{job} reports on it, /library lists
+    finished clips, and /healthz answers the basic health check.
+  - Tasks that take a long time run in the background so the browser
+    can remain responsive and repeatedly check progress. Some state
+    lives in memory. Files and the queue database preserve selected
+    state across restarts.
+
+Video and intelligence:
+  - standalone.py and previews.py manage link imports and early
+    previews. ytdl.py wraps yt-dlp for online video information and
+    downloads. Streamlink captures supported live streams.
+  - FFmpeg reads and writes media, trims, crops, layers captions,
+    changes audio and exports the video. FFprobe reads information
+    such as duration and frame dimensions. A codec is the method
+    for compressing or reading video. MP4 is the container holding
+    the video/audio streams. encoders.py chooses a supported encoder,
+    potentially using NVENC, AMD AMF, Intel QSV, Apple VideoToolbox,
+    or the CPU x264 encoder. GPU video encoding does not mean every
+    AI or video stage is GPU-accelerated. OpenCV handles image
+    measurements. A CPU is the main general-purpose processor. A GPU
+    can accelerate supported image, model, or video tasks.
+  - highlights.py, action.py, excite.py, chat_replay.py, replay.py,
+    curation.py and smart.py handle measurement and moment selection.
+    learn.py handles ranking preferences. intent.py interprets explicit
+    requests. frozen.py handles frozen-screen checks.
+  - captions_yt.py gets usable source captions. captions.py transcribes
+    and draws captions. translit.py, glossary.py, and capfix.py help
+    with writing-system conversion, corrections, and spelling.
+    transcripts.py and subtitles.py handle full-source text, search,
+    subtitle import and formats. aiparts.py helps split transcripts
+    and parse pasted chatbot answers.
+  - layouts.py, facecam_detect.py, vision.py, styling.py, hooks.py,
+    brands.py, cover.py and clip_effects.py control visual layout,
+    review, branding and finishing.
+  - reedit.py, editor_export.py, studio_plans.py, timeline.py and
+    assistant.py handle later edits, export tracks, and edit proposals.
+
+Operations and integration:
+  - jobs.py persists queue records in SQLite. SQLite is a local
+    database stored in a file. Automation and publishing use the queue.
+    live_session.py, creators.py, youtube_feed.py, and phone.py handle
+    live video, creator checks, the feed, and phone access.
+  - social.py and social_accounts.py manage account connections,
+    posting, scheduling, and metrics. campaigns.py and
+    campaign_deals.py handle discovery and click records. storage.py,
+    report.py and updater.py handle maintenance and diagnostics.
+  - JSON is a text format for structured information such as settings
+    and clips. A JSON sidecar is a small file stored next to the
+    exported media holding such things as title, range, and settings.
+    Browser local storage remembers selected controls on that browser.
+  - A terminal is a text window for running commands. The project
+    provides ScaleMax-Setup.bat and PowerShell scripts for Windows
+    and shell scripts for Mac/Linux. They set up the program and its
+    dependencies. A dependency is a tool the program needs to do
+    some of its jobs. A virtual environment is a private Python
+    installation context for the project's packages. requirements.txt
+    lists the packages used to construct that context.
+  - An environment variable is a named startup setting. Advanced
+    options in this checkout use names beginning SCALEMAX_. Examples
+    include SCALEMAX_PORT, SCALEMAX_DATA_DIR, SCALEMAX_LAN,
+    SCALEMAX_CPU, SCALEMAX_ENCODER, SCALEMAX_LLM_BASE_URL,
+    SCALEMAX_LLM_MODEL, SCALEMAX_LLM_KEY and SCALEMAX_PEXELS_KEY.
+    They are optional unless you are setting up a feature that
+    specifically needs one. Keep credential values private.
+  - The local MCP connector is for compatible assistant clients.
+    It provides specific tools to start clip batches, check their
+    status, resume, list saved clips, re-export, or download finished
+    files to Downloads/ScaleMax. It talks to the same running local
+    app. Pasting this guide into ordinary ChatGPT does not connect MCP
+    or give the chat access to the computer.
+
+Check the current repository when fine details matter. README.md and
+the English/Hindi PDFs in docs explain the user interface. The active
+implementation is the source for behaviour. Historical changelogs and
+test reports can describe older modes or previous limits.
+
+
+18. WORKED EXAMPLES AND A LEARNING CHECKLIST
+============================================
+
+A. Gaming video with facecam.
+You have a 50-minute recording and the webcam is top-left. Choose Fast
+and Action moment mix, ask for four clips of 20–45 seconds, and confirm
+the webcam and game boxes in preview. Choose Face + gameplay and
+vertical output. Generate. A loud hit may rank highly even if the clip
+lacks context. Play it, move the start earlier to establish what is
+happening, and check that the face and captions do not cover the key
+action. Render and download the MP4.
+
+B. A quiet conversation.
+You want three useful lessons from a one-hour conversation. Choose
+Dialogue moment mix and Balanced processing if your transcription/text
+setup is ready. Ask in focus for the topic you want, or search the
+transcript for an exact phrase. Use a layout that keeps the speaker in
+frame. If clips stop in the middle of the answer, open one in Clip
+Editor and extend or trim within the retained source. Check names and
+numbers in the captions.
+
+C. You know the exact moment.
+Someone tells you that the answer starts at 08:10 and ends at 08:42.
+Enter those times as a From/To range for that video, choose a layout,
+and make the clip. The exact range is around 32 seconds. Compare
+this with asking the app to scan minutes 07:00–12:00 for interesting
+moments, which is a search window. Do not put a time value from inside
+a published clip into the original source field.
+
+D. One short recap from several moments.
+Add three saved moments to Timeline Studio. Trim each to the relevant
+sentence and reorder them. Add an optional B-roll shot to illustrate
+one passage. Render, listen across the joins, and check that you can
+understand the recap with and without sound.
+
+E. Live streamer and your phone.
+Start ScaleMax in phone mode on your computer, connect the same
+trusted Wi-Fi, and open the phone address shown in Live clipping.
+Connect to a supported active stream. Let ScaleMax record. When a good
+moment happens, use Clip now to take a recent window. Wait for the
+computer to finish rendering, then review it in the library. A live
+clip is a newly saved export, not a replay of everything that happened
+before the app started recording.
+
+Questions to check your understanding:
+  - Can you say what your computer does when you close just the tab?
+  - Can you explain the difference between source quality and the size
+    of your final export?
+  - Can you explain why a clip can score highly and still be poor?
+  - Can you improve captions without asking the app to find another
+    moment?
+  - Which workflow should you use for an exact passage, a saved clip
+    edit, a multi-clip montage, or a currently live stream?
+  - What text or media leaves your computer when you turn on cloud AI,
+    add a webhook, or approve a platform post?
+  - Which files would you keep if you want to re-edit the clip later?
+
+END OF SCALEMAX GUIDE

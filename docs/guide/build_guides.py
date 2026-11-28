@@ -1,15 +1,16 @@
-"""Builds the two NeonClipping guides (English + Hindi PDF) from one content file, with the annotated screenshots in img/.
+"""Builds the two ScaleMax guides (English + Hindi PDF) from one content file, with the annotated screenshots in img/.
 
 Steps to rebuild (the screens change, so do this after UI changes):
   1. Start a CLEAN instance (own empty data folder, never your real one):
-       set NEONCLIPPING_DATA_DIR=D:\\guide_shots_data & set NEONCLIPPING_PORT=8791 & python app.py
+       set SCALEMAX_DATA_DIR=D:\\guide_shots_data & set SCALEMAX_PORT=8791 & python app.py
      copy any 16:9 mp4 named guidedemo0001.mp4 into that folder, export one demo clip from it, note the clip id.
   2. python docs/guide/make_shots.py <demo-clip-id>        (needs playwright + pillow + Chrome)
-  3. python docs/guide/build_guides.py                      (writes ../NeonClipping-Guide-English.pdf and ../NeonClipping-Guide-Hindi.pdf)
+  3. python docs/guide/build_guides.py                      (writes ../ScaleMax-Guide-English.pdf and ../ScaleMax-Guide-Hindi.pdf)
 Every text exists in English and Hindi side by side in this file (function t(en, hi)) so the two guides cannot drift apart.
 """
 import html
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,6 @@ DOCS = HERE.parent
 IMG = HERE / 'img'
 SHOTS = json.loads((IMG / 'shots.json').read_text(encoding='utf-8'))
 GH = 'github.com/iamajmeena/neonclipping'
-SITE = 'iamajmeena.github.io/neonclipping'
 try:
     SHA = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=HERE).stdout.strip() or 'main'
 except Exception:
@@ -34,10 +34,10 @@ html { font-family: %(font)s; color: #1c1c28; font-size: 10.6pt; line-height: 1.
 body { margin: 0; }
 h1,h2,h3,h4 { margin: 0; line-height: 1.2; }
 .cover { height: 262mm; border-radius: 22px; padding: 22mm 18mm; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
-  background: radial-gradient(circle at 80%% 15%%, #ff3d6e 0, transparent 38%%), radial-gradient(circle at 10%% 90%%, #6a3093 0, transparent 45%%), #0e0e16; page-break-after: always; }
-.cover .brand { font-weight: 800; letter-spacing: .12em; font-size: 12pt; color: #ffb3c6; }
+  background: radial-gradient(circle at 80%% 15%%, #4de4bc 0, transparent 38%%), radial-gradient(circle at 10%% 90%%, #153b60 0, transparent 45%%), #0e0e16; page-break-after: always; }
+.cover .brand { font-weight: 800; letter-spacing: .12em; font-size: 12pt; color: #a7f2dd; }
 .cover h1 { font-size: 40pt; font-weight: 800; }
-.cover h1 em { color: #ff6b93; font-style: normal; }
+.cover h1 em { color: #4de4bc; font-style: normal; }
 .cover p { font-size: 13pt; color: #e8e8f2; max-width: 150mm; }
 .cover .chips span { display: inline-block; margin: 0 6px 6px 0; padding: 4px 12px; border-radius: 99px; background: #ffffff22; font-size: 10pt; }
 .cover small { color: #b9b9cc; }
@@ -46,15 +46,15 @@ h1,h2,h3,h4 { margin: 0; line-height: 1.2; }
 .toc li { margin: 0 0 3.2mm 0; font-size: 12pt; }
 .toc li small { color: #6b6b80; display: block; font-size: 9.5pt; }
 .part { page-break-before: always; margin-bottom: 6mm; }
-.part .no { display: inline-block; background: #ff3d6e; color: #fff; font-weight: 800; border-radius: 10px; padding: 2px 12px; font-size: 11pt; }
+.part .no { display: inline-block; background: #4de4bc; color: #fff; font-weight: 800; border-radius: 10px; padding: 2px 12px; font-size: 11pt; }
 .part h2 { font-size: 25pt; margin: 3mm 0 2mm; }
 .part p.lead { color: #55556a; font-size: 12pt; margin: 0; }
 h3 { font-size: 14.5pt; margin: 7mm 0 2.5mm; color: #14141f; }
-h3::before { content: ""; display: inline-block; width: 5px; height: 15px; background: #ff3d6e; border-radius: 3px; margin-right: 8px; vertical-align: -2px; }
+h3::before { content: ""; display: inline-block; width: 5px; height: 15px; background: #4de4bc; border-radius: 3px; margin-right: 8px; vertical-align: -2px; }
 h4 { font-size: 11pt; margin: 4mm 0 1.5mm; color: #3a3a50; }
 p { margin: 0 0 2.5mm; }
 .step { display: flex; gap: 10px; margin: 0 0 3.2mm; break-inside: avoid; }
-.step .n { flex: none; width: 24px; height: 24px; border-radius: 50%%; background: #ff3d6e; color: #fff; font-weight: 800; text-align: center; line-height: 24px; font-size: 10.5pt; margin-top: 1px; }
+.step .n { flex: none; width: 24px; height: 24px; border-radius: 50%%; background: #4de4bc; color: #fff; font-weight: 800; text-align: center; line-height: 24px; font-size: 10.5pt; margin-top: 1px; }
 .step .b { flex: 1; }
 .step .b > b:first-child { display: block; }
 .callout { border-radius: 12px; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; border: 1px solid; }
@@ -70,22 +70,22 @@ code { background: #f0f0f6; padding: 0 4px; border-radius: 4px; font-size: 9.6pt
 .shot img { width: 100%%; border-radius: 12px; border: 1px solid #d9d9e6; display: block; }
 .legend { margin: 2.5mm 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; }
 .legend li { display: flex; gap: 7px; font-size: 9.6pt; align-items: flex-start; }
-.legend li i { flex: none; width: 18px; height: 18px; border-radius: 50%%; background: #ff3d6e; color: #fff; font-style: normal; font-weight: 800; font-size: 8.8pt; text-align: center; line-height: 18px; margin-top: 1px; }
+.legend li i { flex: none; width: 18px; height: 18px; border-radius: 50%%; background: #4de4bc; color: #fff; font-style: normal; font-weight: 800; font-size: 8.8pt; text-align: center; line-height: 18px; margin-top: 1px; }
 .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin: 3mm 0; }
 .card { border: 1px solid #dcdce8; border-radius: 12px; padding: 3.5mm; background: #fafaff; break-inside: avoid; }
-.card b { display: block; margin-bottom: 1mm; color: #ff3d6e; }
+.card b { display: block; margin-bottom: 1mm; color: #4de4bc; }
 .card small { color: #55556a; font-size: 9.4pt; line-height: 1.4; display: block; }
 .card small b { display: inline; margin: 0; color: #2a2a3a; }
 table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.8pt; break-inside: avoid; }
 th, td { border: 1px solid #dcdce8; padding: 2mm 3mm; text-align: left; vertical-align: top; }
 th { background: #f3f3fa; }
-.qa { break-inside: avoid; margin: 0 0 3.4mm; padding: 3mm 4mm; border-left: 4px solid #ff3d6e; background: #fafaff; border-radius: 0 10px 10px 0; }
+.qa { break-inside: avoid; margin: 0 0 3.4mm; padding: 3mm 4mm; border-left: 4px solid #4de4bc; background: #fafaff; border-radius: 0 10px 10px 0; }
 .qa b { display: block; margin-bottom: 1mm; }
 .kbd { display: inline-block; border: 1px solid #c9c9da; border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-family: Consolas, monospace; font-size: 9.4pt; background: #fff; }
 .flow { display: flex; align-items: stretch; gap: 3mm; margin: 4mm 0; }
 .flow > div { flex: 1; border: 1px solid #dcdce8; border-radius: 12px; padding: 3mm; background: #fafaff; text-align: center; font-size: 9.8pt; }
-.flow > span { align-self: center; font-size: 18pt; color: #ff3d6e; font-weight: 800; }
-.flow b { display: block; color: #ff3d6e; font-size: 16pt; }
+.flow > span { align-self: center; font-size: 18pt; color: #4de4bc; font-weight: 800; }
+.flow b { display: block; color: #4de4bc; font-size: 16pt; }
 """
 
 
@@ -122,11 +122,11 @@ def build(lang):
 
     out = []
     # ---------- cover + contents
-    out.append(f"""<div class="cover"><div><div class="brand">NEONCLIPPING</div></div>
+    out.append(f"""<div class="cover"><div><div class="brand">SCALEMAX</div></div>
 <div><h1>{t('The complete <em>guide</em>', 'पूरी <em>गाइड</em>')}</h1>
 <p>{t('Install it, update it, and use every part of it. Step by step, with pictures and arrows.', 'इंस्टॉल करें, अपडेट करें और हर हिस्सा इस्तेमाल करें। एक-एक कदम, तस्वीरों और तीरों के साथ।')}</p></div>
 <div><div class="chips"><span>{t('Free', 'फ्री')}</span><span>{t('Runs on your PC', 'आपके PC पर चलता है')}</span><span>{t('Open-source', 'ओपन-सोर्स')}</span><span>9:16 Shorts · Reels · TikTok</span></div>
-<small>{t('Made by Ajay K Meena', 'अजय के मीणा द्वारा')} · {GH} · {t('version', 'वर्ज़न')} {SHA}</small></div></div>""")
+<small>{t('Original project by Ajay K Meena', 'अजय के मीणा द्वारा')} · {GH} · {t('version', 'वर्ज़न')} {SHA}</small></div></div>""")
     out.append(f"""<div class="toc"><h2>{t('What is inside', 'इसमें क्या है')}</h2><ol>
 <li>{t('Install it', 'इंस्टॉल करना')}<small>{t('Windows in two clicks, Mac / Linux, or let an AI agent do it', 'Windows पर दो क्लिक में, Mac / Linux, या AI एजेंट से')}</small></li>
 <li>{t('Update it', 'अपडेट करना')}<small>{t('If you installed it before: what is new and how to update safely', 'अगर पहले इंस्टॉल किया था: क्या नया है और सुरक्षित अपडेट कैसे करें')}</small></li>
@@ -142,29 +142,29 @@ def build(lang):
 <div class="card"><b>{t('Internet (once)', 'इंटरनेट (एक बार)')}</b><small>{t('To download the program and its helpers. After that, clipping itself runs on your PC.', 'प्रोग्राम और उसके सहायक डाउनलोड करने के लिए। उसके बाद क्लिपिंग आपके PC पर ही चलती है।')}</small></div>
 <div class="card"><b>{t('Optional extras', 'ऑप्शनल चीज़ें')}</b><small>{t('An NVIDIA graphics card makes it faster. Ollama (a free local AI) writes smarter titles. Neither is required.', 'NVIDIA ग्राफिक्स कार्ड से तेज़ चलता है। Ollama (फ्री लोकल AI) बेहतर टाइटल लिखता है। दोनों ज़रूरी नहीं।')}</small></div></div>""")
     out.append(f"""<h3>{t('Way 1 · Windows, two clicks (recommended)', 'तरीका 1 · Windows, दो क्लिक (सुझाया गया)')}</h3>
-<div class="flow"><div><b>1</b>{t('Download <code>NeonClipping-Setup.bat</code>', '<code>NeonClipping-Setup.bat</code> डाउनलोड करें')}</div><span>→</span><div><b>2</b>{t('Double-click it', 'उस पर डबल-क्लिक करें')}</div><span>→</span><div><b>3</b>{t('Wait, the app opens by itself', 'रुकें, ऐप अपने आप खुल जाएगा')}</div></div>""")
-    out.append(step(1, t(f'Open the website <code>{SITE}</code> and press the download button', f'वेबसाइट <code>{SITE}</code> खोलें और डाउनलोड बटन दबाएँ'),
-                     t('You can also take <code>NeonClipping-Setup.bat</code> from the Releases page on GitHub.', 'आप GitHub के Releases पेज से भी <code>NeonClipping-Setup.bat</code> ले सकते हैं।')))
-    out.append(step(2, t('Double-click <code>NeonClipping-Setup.bat</code>', '<code>NeonClipping-Setup.bat</code> पर डबल-क्लिक करें'),
+<div class="flow"><div><b>1</b>{t('Find <code>ScaleMax-Setup.bat</code>', '<code>ScaleMax-Setup.bat</code> ढूँढें')}</div><span>→</span><div><b>2</b>{t('Double-click it', 'उस पर डबल-क्लिक करें')}</div><span>→</span><div><b>3</b>{t('Wait, the app opens by itself', 'रुकें, ऐप अपने आप खुल जाएगा')}</div></div>""")
+    out.append(step(1, t('Open the ScaleMax source folder', 'ScaleMax सोर्स फ़ोल्डर खोलें'),
+                     t('Keep <code>ScaleMax-Setup.bat</code> alongside <code>install.ps1</code>.', '<code>ScaleMax-Setup.bat</code> को <code>install.ps1</code> के साथ रखें।')))
+    out.append(step(2, t('Double-click <code>ScaleMax-Setup.bat</code>', '<code>ScaleMax-Setup.bat</code> पर डबल-क्लिक करें'),
                     t('A black window opens and prints what it is doing. It only runs one installer file (<code>install.ps1</code>); you can open the .bat in Notepad first if you want to read it. If Windows shows a blue warning for a downloaded file, you can choose <b>More info</b> and then <b>Run anyway</b>.',
                       'एक काली विंडो खुलकर बताती है कि वो क्या कर रही है। ये सिर्फ एक इंस्टॉलर फाइल (<code>install.ps1</code>) चलाती है; चाहें तो पहले .bat को Notepad में खोलकर पढ़ लें। अगर Windows डाउनलोड की फाइल पर नीली चेतावनी दिखाए, तो <b>More info</b> और फिर <b>Run anyway</b> चुन सकते हैं।')))
     out.append(step(3, t('Let it finish (a few minutes)', 'उसे पूरा होने दें (कुछ मिनट)'),
-                    t('It checks your PC, installs <b>Python</b> and <b>FFmpeg</b> if they are missing, puts NeonClipping in <code>%LOCALAPPDATA%\\NeonClipping</code>, makes a <b>Desktop shortcut</b> and opens the app.',
-                      'ये आपका PC जाँचती है, <b>Python</b> और <b>FFmpeg</b> न हों तो इंस्टॉल करती है, NeonClipping को <code>%LOCALAPPDATA%\\NeonClipping</code> में रखती है, <b>Desktop शॉर्टकट</b> बनाती है और ऐप खोल देती है।')))
+                    t('It checks your PC, installs <b>Python</b> and <b>FFmpeg</b> if they are missing, puts ScaleMax in <code>%LOCALAPPDATA%\\ScaleMax</code>, makes a <b>Desktop shortcut</b> and opens the app.',
+                      'ये आपका PC जाँचती है, <b>Python</b> और <b>FFmpeg</b> न हों तो इंस्टॉल करती है, ScaleMax को <code>%LOCALAPPDATA%\\ScaleMax</code> में रखती है, <b>Desktop शॉर्टकट</b> बनाती है और ऐप खोल देती है।')))
     out.append(step(4, t('Next time, use the Desktop shortcut', 'अगली बार Desktop शॉर्टकट से खोलें'),
-                    t(f'The app lives at <code>http://127.0.0.1:8770</code> in your browser. If that address is busy, it picks 8771 (or set <code>NEONCLIPPING_PORT</code>).',
-                      f'ऐप आपके ब्राउज़र में <code>http://127.0.0.1:8770</code> पर चलता है। अगर वो पता बिज़ी हो तो 8771 चुन लेता है (या <code>NEONCLIPPING_PORT</code> सेट करें)।')))
-    out.append(callout('tip', t('Good to know', 'जानने लायक'), t('Everything lives in one folder. To remove NeonClipping later, delete that folder and the Desktop shortcut. Your clips are inside it (in <code>data</code>), so copy them out first.',
+                    t(f'The app lives at <code>http://127.0.0.1:8770</code> in your browser. If that address is busy, it picks 8771 (or set <code>SCALEMAX_PORT</code>).',
+                      f'ऐप आपके ब्राउज़र में <code>http://127.0.0.1:8770</code> पर चलता है। अगर वो पता बिज़ी हो तो 8771 चुन लेता है (या <code>SCALEMAX_PORT</code> सेट करें)।')))
+    out.append(callout('tip', t('Good to know', 'जानने लायक'), t('Everything lives in one folder. To remove ScaleMax later, delete that folder and the Desktop shortcut. Your clips are inside it (in <code>data</code>), so copy them out first.',
                                                                 'सब कुछ एक ही फोल्डर में रहता है। बाद में हटाना हो तो वो फोल्डर और Desktop शॉर्टकट डिलीट करें। आपके क्लिप उसी के अंदर (<code>data</code> में) हैं, इसलिए पहले उन्हें कॉपी कर लें।')))
     out.append(f"""<h3>{t('Way 2 · Mac or Linux', 'तरीका 2 · Mac या Linux')}</h3>
 <p>{t('Open Terminal and run these lines one by one:', 'Terminal खोलें और ये लाइनें एक-एक करके चलाएँ:')}</p>""")
-    out.append(cmd('git clone https://github.com/iamajmeena/neonclipping\ncd neonclipping\n./install.sh'))
-    out.append(f"<p>{t('Start it later with <code>./run.sh</code>, then open <code>http://127.0.0.1:8770</code> in your browser. The video encoder is chosen by what works on your computer (NVIDIA, Apple VideoToolbox, or the CPU).', 'बाद में <code>./run.sh</code> से चलाएँ, फिर ब्राउज़र में <code>http://127.0.0.1:8770</code> खोलें। वीडियो एन्कोडर वही चुना जाता है जो आपके कंप्यूटर पर चलता है (NVIDIA, Apple VideoToolbox या CPU)।')}</p>")
+    out.append(cmd('# ScaleMax source folder\nbash install.sh'))
+    out.append(f"<p>{t('Start it later with <code>bash run.sh</code>, then open <code>http://127.0.0.1:8770</code> in your browser. The video encoder is chosen by what works on your computer (NVIDIA, Apple VideoToolbox, or the CPU).', 'बाद में <code>bash run.sh</code> से चलाएँ, फिर ब्राउज़र में <code>http://127.0.0.1:8770</code> खोलें। वीडियो एन्कोडर वही चुना जाता है जो आपके कंप्यूटर पर चलता है (NVIDIA, Apple VideoToolbox या CPU)।')}</p>")
     out.append(f"""<h3>{t('Way 3 · Let an AI agent install it', 'तरीका 3 · AI एजेंट से इंस्टॉल करवाएँ')}</h3>
-<p>{t('If you use Claude Code, Codex or a similar agent that can run commands, give it the file <code>docs/NEONCLIPPING-AGENT-SETUP-PROMPT.txt</code> from the repository. It checks your PC, installs only what is missing, asks before any big download and opens the app in Chrome.',
-      'अगर आप Claude Code, Codex या ऐसा कोई एजेंट इस्तेमाल करते हैं जो कमांड चला सके, तो उसे रिपॉज़िटरी की फाइल <code>docs/NEONCLIPPING-AGENT-SETUP-PROMPT.txt</code> दें। वो आपका PC जाँचता है, सिर्फ वही इंस्टॉल करता है जो कम है, बड़े डाउनलोड से पहले पूछता है और ऐप को Chrome में खोल देता है।')}</p>""")
+<p>{t('If you use Claude Code, Codex or a similar agent that can run commands, give it the file <code>docs/SCALEMAX-AGENT-SETUP-PROMPT.txt</code> from the repository. It checks your PC, installs only what is missing, asks before any big download and opens the app in Chrome.',
+      'अगर आप Claude Code, Codex या ऐसा कोई एजेंट इस्तेमाल करते हैं जो कमांड चला सके, तो उसे रिपॉज़िटरी की फाइल <code>docs/SCALEMAX-AGENT-SETUP-PROMPT.txt</code> दें। वो आपका PC जाँचता है, सिर्फ वही इंस्टॉल करता है जो कम है, बड़े डाउनलोड से पहले पूछता है और ऐप को Chrome में खोल देता है।')}</p>""")
     out.append(f"""<h3>{t('Way 4 · Developers (git)', 'तरीका 4 · डेवलपर्स (git)')}</h3>""")
-    out.append(cmd('git clone https://github.com/iamajmeena/neonclipping\ncd neonclipping\n./run.ps1        # Windows\n./run.sh         # Mac / Linux'))
+    out.append(cmd('# ScaleMax source folder\n./run.ps1        # Windows\nbash run.sh         # Mac / Linux'))
     out.append(f"""<h3>{t('First run: what to expect', 'पहली बार: क्या होगा')}</h3>
 {step(1, t('The page opens with a status line', 'पेज एक स्टेटस लाइन के साथ खुलता है'), t('It shows FFmpeg, the video encoder (for example NVIDIA GPU), YouTube support, the AI model and free disk. Green ticks mean ready.', 'उसमें FFmpeg, वीडियो एन्कोडर (जैसे NVIDIA GPU), YouTube सपोर्ट, AI मॉडल और खाली डिस्क दिखती है। हरे टिक का मतलब तैयार।'))}
 {step(2, t('The first clip downloads a speech model once (about 1.6 GB)', 'पहली क्लिप पर स्पीच मॉडल एक बार डाउनलोड होता है (करीब 1.6 GB)'), t('This is only used when a video has no YouTube captions. It is saved and never downloaded again.', 'ये सिर्फ तब काम आता है जब वीडियो में YouTube कैप्शन न हों। ये सेव रहता है और दोबारा डाउनलोड नहीं होता।'))}
@@ -184,18 +184,18 @@ def build(lang):
 {shot('updates', {'#side-version': ('The Updates card in the sidebar says “New version ready” when one exists.', 'साइडबार का Updates कार्ड नया वर्ज़न होने पर “New version ready” लिखता है।'),
                   '#update-bar': ('A green bar at the top: press <b>Update now</b>, or wait and it updates by itself when nothing is running.', 'ऊपर हरी बार: <b>Update now</b> दबाएँ, या रुकें, जब कुछ नहीं चल रहा होगा तब अपने आप अपडेट हो जाएगा।'),
                   '#side-storage': ('Your clips, settings and downloaded models are kept.', 'आपके क्लिप, सेटिंग्स और डाउनलोड किए मॉडल सुरक्षित रहते हैं।')})}
-{step(1, t('Open NeonClipping as usual', 'NeonClipping हमेशा की तरह खोलें'), t('The app checks GitHub for a newer version (one small request). Nothing else is sent.', 'ऐप GitHub पर नया वर्ज़न देखता है (एक छोटा रिक्वेस्ट)। और कुछ नहीं भेजा जाता।'))}
+{step(1, t('Open ScaleMax as usual', 'ScaleMax हमेशा की तरह खोलें'), t('Packaged copies check for updates when SCALEMAX_UPDATE_REPO points to a ScaleMax repository.', 'पैकेज में SCALEMAX_UPDATE_REPO सेट होने पर ऐप अपडेट देखता है।'))}
 {step(2, t('Press <b>Update now</b> in the green bar', 'हरी बार में <b>Update now</b> दबाएँ'), t('It downloads the new files, replaces the program, keeps <code>data</code>, <code>models</code>, your settings and caches, and keeps one backup of the old files in <code>.update-backup</code>.', 'ये नई फाइलें डाउनलोड करता है, प्रोग्राम बदलता है, <code>data</code>, <code>models</code>, आपकी सेटिंग्स और कैश को रखता है, और पुरानी फाइलों का एक बैकअप <code>.update-backup</code> में रखता है।'))}
 {step(3, t('Wait for the restart', 'रीस्टार्ट का इंतज़ार करें'), t('The app restarts by itself and the page reloads. Done.', 'ऐप अपने आप रीस्टार्ट होता है और पेज रीलोड हो जाता है। बस।'))}
-{callout('warn', t('Installed a very old version?', 'बहुत पुराना वर्ज़न इंस्टॉल है?'), t('Versions from before the in-app updater do not have the green bar. Run <code>NeonClipping-Setup.bat</code> <b>once more</b> (same file as the install). It updates in place and keeps your data. After that, updates come from inside the app.', 'इन-ऐप अपडेटर से पहले के वर्ज़न में हरी बार नहीं होती। <code>NeonClipping-Setup.bat</code> <b>एक बार फिर</b> चलाएँ (वही फाइल जो इंस्टॉल में थी)। ये उसी जगह अपडेट करती है और आपका डेटा रखती है। उसके बाद अपडेट ऐप के अंदर से आएँगे।'))}
+{callout('warn', t('Installed a very old version?', 'बहुत पुराना वर्ज़न इंस्टॉल है?'), t('Versions from before the in-app updater do not have the green bar. Run <code>ScaleMax-Setup.bat</code> <b>once more</b> (same file as the install). It updates in place and keeps your data. In-app updates require a configured ScaleMax repository.', 'इन-ऐप अपडेटर से पहले के वर्ज़न में हरी बार नहीं होती। <code>ScaleMax-Setup.bat</code> <b>एक बार फिर</b> चलाएँ (वही फाइल जो इंस्टॉल में थी)। ये उसी जगह अपडेट करती है और आपका डेटा रखती है। ऐप से अपडेट के लिए ScaleMax रिपॉज़िटरी सेट करें।'))}
 <h3>{t('If you installed with git', 'अगर आपने git से इंस्टॉल किया था')}</h3>
 <p>{t('The in-app updater never touches a git copy. Update it yourself:', 'इन-ऐप अपडेटर git वाली कॉपी को कभी नहीं छूता। उसे खुद अपडेट करें:')}</p>""")
-    out.append(cmd('cd neonclipping\ngit pull\n.venv/Scripts/pip install -r requirements.txt   # Windows; use .venv/bin/pip on Mac / Linux'))
+    out.append(cmd('cd scalemax\ngit pull\n.venv/Scripts/pip install -r requirements.txt   # Windows; use .venv/bin/pip on Mac / Linux'))
     out.append(f"""<h3>{t('After an update: quick check', 'अपडेट के बाद: जल्दी जाँच')}</h3>
 {step(1, t('Hard-refresh the page', 'पेज को हार्ड-रिफ्रेश करें'), t('Press <span class="kbd">Ctrl</span> + <span class="kbd">F5</span> so the browser loads the new screen.', '<span class="kbd">Ctrl</span> + <span class="kbd">F5</span> दबाएँ ताकि ब्राउज़र नई स्क्रीन लोड करे।'))}
 {step(2, t('Look at the status line', 'स्टेटस लाइन देखें'), t('FFmpeg, encoder and AI model should show green ticks.', 'FFmpeg, एन्कोडर और AI मॉडल पर हरे टिक होने चाहिए।'))}
 {step(3, t('Open <b>My clips</b>', '<b>My clips</b> खोलें'), t('Your old clips are still there. Press <b>Edit</b> on one to try the new Editor.', 'आपके पुराने क्लिप वहीं हैं। नया एडिटर आज़माने के लिए किसी पर <b>Edit</b> दबाएँ।'))}
-{callout('info', t('If an update goes wrong', 'अगर अपडेट में गड़बड़ हो'), t('Your data is not touched. The replaced program files are in <code>.update-backup</code>. Running <code>NeonClipping-Setup.bat</code> again repairs the install.', 'आपका डेटा नहीं छुआ जाता। बदली गई प्रोग्राम फाइलें <code>.update-backup</code> में हैं। <code>NeonClipping-Setup.bat</code> दोबारा चलाने से इंस्टॉल ठीक हो जाता है।'))}""")
+{callout('info', t('If an update goes wrong', 'अगर अपडेट में गड़बड़ हो'), t('Your data is not touched. The replaced program files are in <code>.update-backup</code>. Running <code>ScaleMax-Setup.bat</code> again repairs the install.', 'आपका डेटा नहीं छुआ जाता। बदली गई प्रोग्राम फाइलें <code>.update-backup</code> में हैं। <code>ScaleMax-Setup.bat</code> दोबारा चलाने से इंस्टॉल ठीक हो जाता है।'))}""")
 
     # ================= PART 3: USE
     out.append(part('3', t('Use it', 'इस्तेमाल करना'), t('From a link to finished clips. Every picture has numbered arrows that match the list under it.', 'लिंक से तैयार क्लिप तक। हर तस्वीर में नंबर वाले तीर हैं जो उसके नीचे की लिस्ट से मिलते हैं।')))
@@ -210,13 +210,13 @@ def build(lang):
                '#rb-make': ('The same Make clips button, in the Live Preview panel, with progress bars below it.', 'वही Make clips बटन, Live Preview पैनल में, नीचे प्रोग्रेस बार के साथ।')})}""")
     out.append(f"""<h3>{t('Make clips in one click', 'एक क्लिक में क्लिप बनाएँ')}</h3>
 {step(1, t('Paste the link', 'लिंक पेस्ट करें'), t('A YouTube video, a Twitch or Kick replay, or press <b>Upload video</b> for your own MP4. For a very long video you can pick the part you want.', 'YouTube वीडियो, Twitch या Kick रीप्ले, या अपनी MP4 के लिए <b>Upload video</b> दबाएँ। बहुत लंबे वीडियो में आप अपना हिस्सा चुन सकते हैं।'))}
-{step(2, t('Press <b>Make clips</b>', '<b>Make clips</b> दबाएँ'), t('NeonClipping downloads, finds the best moments, writes a title and a hook for each, adds captions and renders vertical 9:16 clips. About two minutes for a normal video.', 'NeonClipping डाउनलोड करता है, सबसे अच्छे पल ढूँढता है, हर एक का टाइटल और हुक लिखता है, कैप्शन जोड़ता है और वर्टिकल 9:16 क्लिप बनाता है। आम वीडियो में करीब दो मिनट।'))}
+{step(2, t('Press <b>Make clips</b>', '<b>Make clips</b> दबाएँ'), t('ScaleMax downloads, finds the best moments, writes a title and a hook for each, adds captions and renders vertical 9:16 clips. About two minutes for a normal video.', 'ScaleMax डाउनलोड करता है, सबसे अच्छे पल ढूँढता है, हर एक का टाइटल और हुक लिखता है, कैप्शन जोड़ता है और वर्टिकल 9:16 क्लिप बनाता है। आम वीडियो में करीब दो मिनट।'))}
 {step(3, t('Watch the progress', 'प्रोग्रेस देखें'), t('The <b>Activity</b> list and the <b>Now making</b> box in the right panel show a bar with a percentage and a short line about what is happening (downloading, reading moments, rendering clip 2 of 3).', '<b>Activity</b> लिस्ट और दाएँ पैनल का <b>Now making</b> बॉक्स प्रतिशत वाली बार और एक छोटी लाइन दिखाते हैं कि क्या हो रहा है (डाउनलोड, पल पढ़ना, क्लिप 2/3 बनाना)।'))}
 {step(4, t('Collect your clips', 'अपने क्लिप लें'), t('They appear under the button and in <b>My clips</b>. Each has a score ring, a title and Download / Edit buttons.', 'वो बटन के नीचे और <b>My clips</b> में दिखते हैं। हर एक पर स्कोर रिंग, टाइटल और Download / Edit बटन होते हैं।'))}
 {callout('tip', t('Want it to wait?', 'इंतज़ार करवाना है?'), t('Use <b>Add to queue instead</b> under the box. Links in the queue run one after another; you can pause or cancel them.', 'बॉक्स के नीचे <b>Add to queue instead</b> इस्तेमाल करें। क्यू के लिंक एक के बाद एक चलते हैं; आप उन्हें रोक या कैंसल कर सकते हैं।'))}""")
     out.append(f"""<h3>{t('Preview first and frame your moment', 'पहले प्रीव्यू और फ्रेमिंग')}</h3>
 <p>{t('Press <b>Get preview</b> instead of Make clips when you want control. Frames arrive first, then you draw the areas. Open <b>Advanced</b> and the <b>Frame &amp; layout</b> tab.', 'कंट्रोल चाहिए तो Make clips की जगह <b>Get preview</b> दबाएँ। पहले फ्रेम आते हैं, फिर आप एरिया बनाते हैं। <b>Advanced</b> खोलकर <b>Frame &amp; layout</b> टैब पर जाएँ।')}</p>
-{shot('frame', {'#source': ('Draw the <b>facecam area</b> (pink) and the <b>gameplay area</b> (cyan) on the real frame. NeonClipping also finds the facecam for you.', 'असली फ्रेम पर <b>फेसकैम एरिया</b> (गुलाबी) और <b>गेमप्ले एरिया</b> (सियान) बनाएँ। NeonClipping फेसकैम अपने आप भी ढूँढता है।'),
+{shot('frame', {'#source': ('Draw the <b>facecam area</b> (pink) and the <b>gameplay area</b> (cyan) on the real frame. ScaleMax also finds the facecam for you.', 'असली फ्रेम पर <b>फेसकैम एरिया</b> (गुलाबी) और <b>गेमप्ले एरिया</b> (सियान) बनाएँ। ScaleMax फेसकैम अपने आप भी ढूँढता है।'),
                 '#top': ('How tall the face part is in the vertical clip.', 'वर्टिकल क्लिप में चेहरे वाला हिस्सा कितना ऊँचा हो।')})}
 <p>{t('The right side shows <b>your vertical cut</b> live. Eleven layouts are available: face + game, game + face, blurred, fill, game only, four corner cameras, circle camera and side by side.', 'दाईं तरफ <b>आपका वर्टिकल कट</b> लाइव दिखता है। ग्यारह लेआउट हैं: face + game, game + face, blurred, fill, game only, चार कोनों वाले कैमरे, circle camera और side by side।')}</p>""")
     out.append(f"""<h3>{t('Captions and the opening heading', 'कैप्शन और ओपनिंग हेडिंग')}</h3>
@@ -254,19 +254,19 @@ def build(lang):
 <h4>{t('Export presets', 'एक्सपोर्ट प्रीसेट')}</h4>
 <p>{t('In the <b>Framing</b> tab, press <b>YouTube Shorts</b>, <b>TikTok</b> or <b>Instagram Reels</b>. It sets 9:16, 1080p and 30 fps and warns you if the clip is longer than that platform allows (Shorts 180 s, TikTok 600 s, Reels 90 s).', '<b>Framing</b> टैब में <b>YouTube Shorts</b>, <b>TikTok</b> या <b>Instagram Reels</b> दबाएँ। ये 9:16, 1080p और 30 fps सेट करता है और क्लिप उस प्लेटफ़ॉर्म की सीमा से लंबी हो तो चेतावनी देता है (Shorts 180 s, TikTok 600 s, Reels 90 s)।')}</p>""")
     out.append(f"""<h3>{t('Storage: when the disk gets full', 'स्टोरेज: डिस्क भर जाए तो')}</h3>
-{shot('storage', {'#storage-dialog .sd-summary': ('How much space NeonClipping uses, how much is free, and how many clips you have.', 'NeonClipping कितनी जगह लेता है, कितनी खाली है, और कितने क्लिप हैं।'),
+{shot('storage', {'#storage-dialog .sd-summary': ('How much space ScaleMax uses, how much is free, and how many clips you have.', 'ScaleMax कितनी जगह लेता है, कितनी खाली है, और कितने क्लिप हैं।'),
                   '#storage-dialog [data-clean]': ('Safe clean-ups with the size you will free: temporary files, old live recordings, unused source videos.', 'सुरक्षित सफाई, कितनी जगह मिलेगी उसके साथ: अस्थायी फाइलें, पुरानी लाइव रिकॉर्डिंग, इस्तेमाल न होने वाले सोर्स वीडियो।'),
                   '#sd-open': ('<b>Open folder</b> shows your clips in the file explorer.', '<b>Open folder</b> आपके क्लिप फाइल एक्सप्लोरर में दिखाता है।')})}
-<p>{t('Press the <b>Storage</b> card in the sidebar. Nothing is deleted without a question first. You can also choose another drive for NeonClipping’s files (NeonClipping restarts to use it).', 'साइडबार का <b>Storage</b> कार्ड दबाएँ। बिना पूछे कुछ डिलीट नहीं होता। NeonClipping की फाइलों के लिए आप दूसरी ड्राइव भी चुन सकते हैं (उसे इस्तेमाल करने के लिए NeonClipping रीस्टार्ट होता है)।')}</p>""")
+<p>{t('Press the <b>Storage</b> card in the sidebar. Nothing is deleted without a question first. You can also choose another drive for ScaleMax’s files (ScaleMax restarts to use it).', 'साइडबार का <b>Storage</b> कार्ड दबाएँ। बिना पूछे कुछ डिलीट नहीं होता। ScaleMax की फाइलों के लिए आप दूसरी ड्राइव भी चुन सकते हैं (उसे इस्तेमाल करने के लिए ScaleMax रीस्टार्ट होता है)।')}</p>""")
     out.append(f"""<h3>{t('Live streams, creators and your phone', 'लाइव स्ट्रीम, क्रिएटर और आपका फोन')}</h3>
 <div class="cards">
-<div class="card"><b>{t('Live clipping', 'लाइव क्लिपिंग')}</b><small>{t('Open Advanced, then <b>Streams &amp; tools</b>. Paste a Twitch channel or YouTube Live link and press Start. NeonClipping records the stream, watches the chat and cuts a clip around every chat spike.', 'Advanced खोलें, फिर <b>Streams &amp; tools</b>। Twitch चैनल या YouTube Live का लिंक पेस्ट करके Start दबाएँ। NeonClipping स्ट्रीम रिकॉर्ड करता है, चैट देखता है और हर चैट उछाल के आसपास क्लिप काटता है।')}</small></div>
-<div class="card"><b>{t('Creators', 'क्रिएटर')}</b><small>{t('Add a streamer in the <b>Creators</b> panel. When they go live, NeonClipping clips them with your layout and caption style. Keep NeonClipping open; it needs 8 GB free disk.', '<b>Creators</b> पैनल में स्ट्रीमर जोड़ें। जब वो लाइव आएँ, NeonClipping आपके लेआउट और कैप्शन स्टाइल से क्लिप बनाता है। NeonClipping खुला रखें; 8 GB खाली डिस्क चाहिए।')}</small></div>
-<div class="card"><b>{t('Phone remote', 'फोन रिमोट')}</b><small>{t('Start with the <b>NeonClipping (phone access)</b> shortcut. A Wi-Fi address and a 6-digit PIN appear under Live clipping. Open that address on a phone on the same Wi-Fi and enter the PIN.', '<b>NeonClipping (phone access)</b> शॉर्टकट से शुरू करें। Live clipping के नीचे Wi-Fi पता और 6 अंकों का PIN दिखता है। उसी Wi-Fi पर फोन में वो पता खोलें और PIN डालें।')}</small></div></div>
+<div class="card"><b>{t('Live clipping', 'लाइव क्लिपिंग')}</b><small>{t('Open Advanced, then <b>Streams &amp; tools</b>. Paste a Twitch channel or YouTube Live link and press Start. ScaleMax records the stream, watches the chat and cuts a clip around every chat spike.', 'Advanced खोलें, फिर <b>Streams &amp; tools</b>। Twitch चैनल या YouTube Live का लिंक पेस्ट करके Start दबाएँ। ScaleMax स्ट्रीम रिकॉर्ड करता है, चैट देखता है और हर चैट उछाल के आसपास क्लिप काटता है।')}</small></div>
+<div class="card"><b>{t('Creators', 'क्रिएटर')}</b><small>{t('Add a streamer in the <b>Creators</b> panel. When they go live, ScaleMax clips them with your layout and caption style. Keep ScaleMax open; it needs 8 GB free disk.', '<b>Creators</b> पैनल में स्ट्रीमर जोड़ें। जब वो लाइव आएँ, ScaleMax आपके लेआउट और कैप्शन स्टाइल से क्लिप बनाता है। ScaleMax खुला रखें; 8 GB खाली डिस्क चाहिए।')}</small></div>
+<div class="card"><b>{t('Phone remote', 'फोन रिमोट')}</b><small>{t('Start with the <b>ScaleMax (phone access)</b> shortcut. A Wi-Fi address and a 6-digit PIN appear under Live clipping. Open that address on a phone on the same Wi-Fi and enter the PIN.', '<b>ScaleMax (phone access)</b> शॉर्टकट से शुरू करें। Live clipping के नीचे Wi-Fi पता और 6 अंकों का PIN दिखता है। उसी Wi-Fi पर फोन में वो पता खोलें और PIN डालें।')}</small></div></div>
 <h3>{t('Fast, Balanced or Best', 'Fast, Balanced या Best')}</h3>
 <p>{t('Under the link box pick a mode. <b>Fast</b> works on every PC and already has most features. <b>Balanced</b> adds the AI spelling fix and lets the AI read the whole talk. <b>Best</b> scans the full video and compares clips twice. Open <b>What runs</b> to switch any single feature on or off (each tile says Light, Medium or Heavy).', 'लिंक बॉक्स के नीचे मोड चुनें। <b>Fast</b> हर PC पर चलता है और इसमें ज़्यादातर फीचर पहले से हैं। <b>Balanced</b> में AI स्पेलिंग ठीक करता है और पूरी बातचीत पढ़ता है। <b>Best</b> पूरा वीडियो स्कैन करता है और क्लिप दो बार मिलाता है। <b>What runs</b> खोलकर कोई भी फीचर अलग से on/off करें (हर टाइल पर Light, Medium या Heavy लिखा है)।')}</p>
 <h3>{t('A free AI key makes a slow PC fast', 'फ्री AI की से धीमा PC भी तेज़')}</h3>
-<p>{t('Without any AI, clips are still chosen by sound, motion and chat. With <b>Ollama</b> (free, on your PC) or a <b>free online AI key</b>, NeonClipping also writes hooks and titles and picks smarter moments. An online key is the better choice on a slow PC or a laptop: the thinking happens on the provider’s computers. Only the <b>text</b> of a clip is sent; your video and audio stay on your PC.', 'बिना AI के भी क्लिप आवाज़, मूवमेंट और चैट से चुने जाते हैं। <b>Ollama</b> (फ्री, आपके PC पर) या <b>फ्री ऑनलाइन AI की</b> से NeonClipping हुक और टाइटल भी लिखता है और बेहतर पल चुनता है। धीमे PC या लैपटॉप पर ऑनलाइन की बेहतर है: सोचने का काम प्रोवाइडर के कंप्यूटर करते हैं। सिर्फ क्लिप का <b>टेक्स्ट</b> भेजा जाता है; आपका वीडियो और ऑडियो आपके PC पर ही रहता है।')}</p>
+<p>{t('Without any AI, clips are still chosen by sound, motion and chat. With <b>Ollama</b> (free, on your PC) or a <b>free online AI key</b>, ScaleMax also writes hooks and titles and picks smarter moments. An online key is the better choice on a slow PC or a laptop: the thinking happens on the provider’s computers. Only the <b>text</b> of a clip is sent; your video and audio stay on your PC.', 'बिना AI के भी क्लिप आवाज़, मूवमेंट और चैट से चुने जाते हैं। <b>Ollama</b> (फ्री, आपके PC पर) या <b>फ्री ऑनलाइन AI की</b> से ScaleMax हुक और टाइटल भी लिखता है और बेहतर पल चुनता है। धीमे PC या लैपटॉप पर ऑनलाइन की बेहतर है: सोचने का काम प्रोवाइडर के कंप्यूटर करते हैं। सिर्फ क्लिप का <b>टेक्स्ट</b> भेजा जाता है; आपका वीडियो और ऑडियो आपके PC पर ही रहता है।')}</p>
 <div class="cards">
 <div class="card"><b>Groq</b><small>{t('console.groq.com/keys. Free tier, no card, very fast. Daily limits per model (your console shows them).', 'console.groq.com/keys। फ्री टियर, कार्ड नहीं चाहिए, बहुत तेज़। हर मॉडल की रोज़ की लिमिट (कंसोल में दिखती है)।')}</small></div>
 <div class="card"><b>Google Gemini</b><small>{t('aistudio.google.com/apikey. Free tier with daily limits; Google changes them often, AI Studio shows yours.', 'aistudio.google.com/apikey। रोज़ की लिमिट के साथ फ्री टियर; Google इन्हें अक्सर बदलता है, AI Studio में आपकी लिमिट दिखती है।')}</small></div>
@@ -277,9 +277,9 @@ def build(lang):
 {step(3, t('Paste, then Save and test', 'पेस्ट करें, फिर Save and test'), t('Paste the key, press <b>Find models</b> if the model box is empty, then <b>Save and test</b>. A green tick means every new clip uses it. Free limits reset every day.', 'की पेस्ट करें, मॉडल बॉक्स खाली हो तो <b>Find models</b> दबाएँ, फिर <b>Save and test</b>। हरा टिक मतलब हर नई क्लिप इसका इस्तेमाल करेगी। फ्री लिमिट रोज़ रीसेट होती है।'))}
 {callout('tip', t('Phone?', 'फोन?'), t('An online key moves the thinking off your PC, but downloading, cutting and rendering the video still happen on the computer. From a phone you use the <b>phone remote</b> (above) to control the PC on the same Wi-Fi.', 'ऑनलाइन की से सोचने का काम PC से हट जाता है, लेकिन वीडियो डाउनलोड, कटिंग और रेंडर अभी भी कंप्यूटर पर ही होते हैं। फोन से आप <b>फोन रिमोट</b> (ऊपर) से उसी Wi-Fi पर PC को कंट्रोल करते हैं।'))}
 <h3>{t('Come back in one click', 'एक क्लिक में वापस आएँ')}</h3>
-<p>{t('<b>⚙ Settings → Shortcut</b>: <b>Desktop + Start Menu</b> makes an icon that opens NeonClipping (and starts it if it is closed). <b>Install as an app</b> gives it its own window from Chrome or Edge.', '<b>⚙ Settings → Shortcut</b>: <b>Desktop + Start Menu</b> एक आइकन बनाता है जो NeonClipping खोलता है (और बंद हो तो चालू करता है)। <b>Install as an app</b> से Chrome या Edge में इसकी अपनी विंडो बनती है।')}</p>
+<p>{t('<b>⚙ Settings → Shortcut</b>: <b>Desktop + Start Menu</b> makes an icon that opens ScaleMax (and starts it if it is closed). <b>Install as an app</b> gives it its own window from Chrome or Edge.', '<b>⚙ Settings → Shortcut</b>: <b>Desktop + Start Menu</b> एक आइकन बनाता है जो ScaleMax खोलता है (और बंद हो तो चालू करता है)। <b>Install as an app</b> से Chrome या Edge में इसकी अपनी विंडो बनती है।')}</p>
 <h3>{t('Report a problem, supporters, donate', 'समस्या बताएँ, सपोर्टर, डोनेट')}</h3>
-<p>{t('<b>Report a problem</b> (sidebar and bottom corner) writes a clear report you can read before anything is sent. NeonClipping stays free because of supporters; the <b>Supporters</b> list in the sidebar shows them with masked names. The <b>Donate</b> button is optional.', '<b>Report a problem</b> (साइडबार और नीचे के कोने में) एक साफ रिपोर्ट बनाता है जिसे कुछ भी भेजने से पहले आप पढ़ सकते हैं। NeonClipping सपोर्टरों की वजह से फ्री है; साइडबार की <b>Supporters</b> लिस्ट उन्हें छिपे नामों के साथ दिखाती है। <b>Donate</b> बटन ऑप्शनल है।')}</p>""")
+<p>{t('<b>Report a problem</b> (sidebar and bottom corner) writes a clear report you can read before anything is sent. ScaleMax stays free because of supporters; the <b>Supporters</b> list in the sidebar shows them with masked names. The <b>Donate</b> button is optional.', '<b>Report a problem</b> (साइडबार और नीचे के कोने में) एक साफ रिपोर्ट बनाता है जिसे कुछ भी भेजने से पहले आप पढ़ सकते हैं। ScaleMax सपोर्टरों की वजह से फ्री है; साइडबार की <b>Supporters</b> लिस्ट उन्हें छिपे नामों के साथ दिखाती है। <b>Donate</b> बटन ऑप्शनल है।')}</p>""")
 
     # ================= PART 4: FAQ
     out.append(part('4', t('Questions and fixes', 'सवाल और समाधान'), t('The things people ask most, including the ones you may not think to ask.', 'लोग सबसे ज़्यादा जो पूछते हैं, उनमें वो भी जो आप शायद पूछना न सोचें।')))
@@ -289,16 +289,16 @@ def build(lang):
         ('Do I need a graphics card?', 'क्या ग्राफिक्स कार्ड चाहिए?', 'No. An NVIDIA card makes encoding and speech faster, but the CPU works too. Task Manager shows the work under <b>Video Encode</b> and <b>Video Decode</b>, not under 3D, so low “3D” use is normal.', 'नहीं। NVIDIA कार्ड एन्कोडिंग और स्पीच तेज़ करता है, पर CPU से भी चलता है। Task Manager काम को <b>Video Encode</b> और <b>Video Decode</b> में दिखाता है, 3D में नहीं, इसलिए कम “3D” इस्तेमाल सामान्य है।'),
         ('How long does it take?', 'कितना समय लगता है?', 'About two minutes for a normal video in Fast mode. Very long streams stay quick because only the audio is read first; Deep mode is slower but looks at motion too. 4K downloads take longer.', 'आम वीडियो में Fast मोड में करीब दो मिनट। बहुत लंबी स्ट्रीम भी तेज़ रहती हैं क्योंकि पहले सिर्फ ऑडियो पढ़ा जाता है; Deep मोड धीमा है पर मोशन भी देखता है। 4K डाउनलोड में ज़्यादा समय लगता है।'),
         ('How do I get 4K?', '4K कैसे मिलेगा?', 'Pick <b>4K</b> in the <b>Download quality</b> box next to <b>Get preview</b> (or the Output tab of the right panel). The default is 1080p.', '<b>Get preview</b> के बगल वाले <b>Download quality</b> बॉक्स में <b>4K</b> चुनें (या दाएँ पैनल के Output टैब में)। डिफ़ॉल्ट 1080p है।'),
-        ('YouTube says “Sign in to confirm you are not a bot”.', 'YouTube कहता है “Sign in to confirm you are not a bot”।', 'Open <b>Advanced → Clip options</b>, find the YouTube login box, choose the browser you are signed in to and save. NeonClipping only reads cookies when you set this. A spare Google account is safer than your main one. Updating also helps, because the downloader (yt-dlp) refreshes itself once a day.', '<b>Advanced → Clip options</b> खोलें, YouTube login बॉक्स में वो ब्राउज़र चुनें जिसमें आप साइन-इन हैं और सेव करें। कुकी तभी पढ़ी जाती हैं जब आप ये सेट करें। अपने मुख्य अकाउंट की जगह एक अतिरिक्त Google अकाउंट सुरक्षित है। अपडेट भी मदद करता है क्योंकि डाउनलोडर (yt-dlp) दिन में एक बार खुद अपडेट होता है।'),
+        ('YouTube says “Sign in to confirm you are not a bot”.', 'YouTube कहता है “Sign in to confirm you are not a bot”।', 'Open <b>Advanced → Clip options</b>, find the YouTube login box, choose the browser you are signed in to and save. ScaleMax only reads cookies when you set this. A spare Google account is safer than your main one. Updating also helps, because the downloader (yt-dlp) refreshes itself once a day.', '<b>Advanced → Clip options</b> खोलें, YouTube login बॉक्स में वो ब्राउज़र चुनें जिसमें आप साइन-इन हैं और सेव करें। कुकी तभी पढ़ी जाती हैं जब आप ये सेट करें। अपने मुख्य अकाउंट की जगह एक अतिरिक्त Google अकाउंट सुरक्षित है। अपडेट भी मदद करता है क्योंकि डाउनलोडर (yt-dlp) दिन में एक बार खुद अपडेट होता है।'),
         ('A Twitch or Kick link does not work.', 'Twitch या Kick का लिंक नहीं चल रहा।', 'Use a replay (VOD) or clip link. A stream that is live right now goes into <b>Live clipping</b> instead.', 'रीप्ले (VOD) या क्लिप का लिंक इस्तेमाल करें। जो स्ट्रीम अभी लाइव है उसे <b>Live clipping</b> में डालें।'),
         ('The captions are wrong or a word is misspelled.', 'कैप्शन गलत हैं या किसी शब्द की स्पेलिंग गलत है।', 'Open the clip in the <b>Editor</b>, change or remove the word in the <b>Transcript</b> box and press <b>Export changes</b>. For Hindi you can also choose the slower “Best Hindi” accuracy before making clips.', 'क्लिप को <b>Editor</b> में खोलें, <b>Transcript</b> बॉक्स में शब्द बदलें या हटाएँ और <b>Export changes</b> दबाएँ। हिंदी के लिए क्लिप बनाने से पहले धीमा “Best Hindi” एक्यूरेसी भी चुन सकते हैं।'),
         ('The preview in the Editor looks a little different from the exported clip.', 'एडिटर का प्रीव्यू एक्सपोर्ट किए क्लिप से थोड़ा अलग दिखता है।', 'The preview is a fast picture made in your browser. The final clip is rendered by FFmpeg, so fonts and edges can differ slightly. Check the exported clip in <b>My clips</b>.', 'प्रीव्यू आपके ब्राउज़र में बनी तेज़ तस्वीर है। फाइनल क्लिप FFmpeg से रेंडर होता है, इसलिए फॉन्ट और किनारे थोड़े अलग हो सकते हैं। एक्सपोर्ट किया क्लिप <b>My clips</b> में देखें।'),
-        ('My disk is full. What can I delete safely?', 'मेरी डिस्क भर गई। क्या सुरक्षित रूप से हटा सकता हूँ?', 'Press the <b>Storage</b> card. The first three clean-ups (temporary files, live recordings, unused sources) only remove things you can get again. Deleting clips is permanent, so download what you want first. You can also move NeonClipping’s data to a bigger drive there.', '<b>Storage</b> कार्ड दबाएँ। पहली तीन सफाइयाँ (अस्थायी फाइलें, लाइव रिकॉर्डिंग, इस्तेमाल न होने वाले सोर्स) सिर्फ वही हटाती हैं जो दोबारा मिल सकती हैं। क्लिप डिलीट हमेशा के लिए है, इसलिए पहले जो रखना है डाउनलोड कर लें। वहीं से आप डेटा बड़ी ड्राइव पर भी ले जा सकते हैं।'),
-        ('The page does not open or says the address is busy.', 'पेज नहीं खुलता या कहता है पता बिज़ी है।', 'Open it from the Desktop shortcut. If another copy is already running, close it first. If port 8770 is taken, NeonClipping uses 8771; or set <code>NEONCLIPPING_PORT</code> to any free number.', 'Desktop शॉर्टकट से खोलें। कोई दूसरी कॉपी चल रही हो तो पहले उसे बंद करें। पोर्ट 8770 लिया हुआ हो तो NeonClipping 8771 लेता है; या <code>NEONCLIPPING_PORT</code> में कोई भी खाली नंबर डालें।'),
-        ('FFmpeg is missing or the status line shows a red mark.', 'FFmpeg नहीं है या स्टेटस लाइन में लाल निशान है।', 'Run <code>NeonClipping-Setup.bat</code> again; it installs what is missing. Mac / Linux: install FFmpeg with your package manager (for example <code>brew install ffmpeg</code>).', '<code>NeonClipping-Setup.bat</code> दोबारा चलाएँ; जो कम है वो इंस्टॉल हो जाता है। Mac / Linux: अपने पैकेज मैनेजर से FFmpeg इंस्टॉल करें (जैसे <code>brew install ffmpeg</code>)।'),
+        ('My disk is full. What can I delete safely?', 'मेरी डिस्क भर गई। क्या सुरक्षित रूप से हटा सकता हूँ?', 'Press the <b>Storage</b> card. The first three clean-ups (temporary files, live recordings, unused sources) only remove things you can get again. Deleting clips is permanent, so download what you want first. You can also move ScaleMax’s data to a bigger drive there.', '<b>Storage</b> कार्ड दबाएँ। पहली तीन सफाइयाँ (अस्थायी फाइलें, लाइव रिकॉर्डिंग, इस्तेमाल न होने वाले सोर्स) सिर्फ वही हटाती हैं जो दोबारा मिल सकती हैं। क्लिप डिलीट हमेशा के लिए है, इसलिए पहले जो रखना है डाउनलोड कर लें। वहीं से आप डेटा बड़ी ड्राइव पर भी ले जा सकते हैं।'),
+        ('The page does not open or says the address is busy.', 'पेज नहीं खुलता या कहता है पता बिज़ी है।', 'Open it from the Desktop shortcut. If another copy is already running, close it first. If port 8770 is taken, ScaleMax uses 8771; or set <code>SCALEMAX_PORT</code> to any free number.', 'Desktop शॉर्टकट से खोलें। कोई दूसरी कॉपी चल रही हो तो पहले उसे बंद करें। पोर्ट 8770 लिया हुआ हो तो ScaleMax 8771 लेता है; या <code>SCALEMAX_PORT</code> में कोई भी खाली नंबर डालें।'),
+        ('FFmpeg is missing or the status line shows a red mark.', 'FFmpeg नहीं है या स्टेटस लाइन में लाल निशान है।', 'Run <code>ScaleMax-Setup.bat</code> again; it installs what is missing. Mac / Linux: install FFmpeg with your package manager (for example <code>brew install ffmpeg</code>).', '<code>ScaleMax-Setup.bat</code> दोबारा चलाएँ; जो कम है वो इंस्टॉल हो जाता है। Mac / Linux: अपने पैकेज मैनेजर से FFmpeg इंस्टॉल करें (जैसे <code>brew install ffmpeg</code>)।'),
         ('Can I use it from my phone?', 'क्या फोन से इस्तेमाल कर सकता हूँ?', 'Yes, for live clipping. Start with the phone-access shortcut and use the address and PIN it shows. Phone access is off unless you start it that way, and nothing outside your PC works without the PIN.', 'हाँ, लाइव क्लिपिंग के लिए। फोन-एक्सेस शॉर्टकट से शुरू करें और जो पता और PIN दिखे वो इस्तेमाल करें। फोन एक्सेस तभी चालू होता है जब आप उसे ऐसे शुरू करें, और PIN के बिना PC के बाहर कुछ नहीं चलता।'),
-        ('Where are my clips saved?', 'मेरे क्लिप कहाँ सेव होते हैं?', 'In the <code>data</code> folder of the NeonClipping folder (on Windows installs: <code>%LOCALAPPDATA%\\NeonClipping</code>). The Storage card has an <b>Open folder</b> button.', 'NeonClipping फोल्डर के <code>data</code> फोल्डर में (Windows इंस्टॉल में: <code>%LOCALAPPDATA%\\NeonClipping</code>)। Storage कार्ड में <b>Open folder</b> बटन है।'),
-        ('How do I remove NeonClipping?', 'NeonClipping कैसे हटाऊँ?', 'Close it, copy out any clips you want from <code>data</code>, then delete the NeonClipping folder and the Desktop shortcut.', 'इसे बंद करें, <code>data</code> से जो क्लिप चाहिए कॉपी करें, फिर NeonClipping फोल्डर और Desktop शॉर्टकट डिलीट करें।'),
+        ('Where are my clips saved?', 'मेरे क्लिप कहाँ सेव होते हैं?', 'In the <code>data</code> folder of the ScaleMax folder (on Windows installs: <code>%LOCALAPPDATA%\\ScaleMax</code>). The Storage card has an <b>Open folder</b> button.', 'ScaleMax फोल्डर के <code>data</code> फोल्डर में (Windows इंस्टॉल में: <code>%LOCALAPPDATA%\\ScaleMax</code>)। Storage कार्ड में <b>Open folder</b> बटन है।'),
+        ('How do I remove ScaleMax?', 'ScaleMax कैसे हटाऊँ?', 'Close it, copy out any clips you want from <code>data</code>, then delete the ScaleMax folder and the Desktop shortcut.', 'इसे बंद करें, <code>data</code> से जो क्लिप चाहिए कॉपी करें, फिर ScaleMax फोल्डर और Desktop शॉर्टकट डिलीट करें।'),
         ('Something is broken. How do I tell you?', 'कुछ टूट गया है। आपको कैसे बताऊँ?', 'Press <b>Report a problem</b>. It prepares a report you can read first, so you decide what is shared. You can also open an issue on GitHub.', '<b>Report a problem</b> दबाएँ। ये एक रिपोर्ट बनाता है जिसे आप पहले पढ़ सकते हैं, इसलिए क्या शेयर हो ये आप तय करते हैं। आप GitHub पर issue भी खोल सकते हैं।'),
         ('Does the update erase my clips or settings?', 'क्या अपडेट मेरे क्लिप या सेटिंग्स मिटा देता है?', 'No. <code>data</code>, <code>models</code>, your settings and caches are kept. One backup of the replaced program files stays in <code>.update-backup</code>.', 'नहीं। <code>data</code>, <code>models</code>, आपकी सेटिंग्स और कैश बने रहते हैं। बदली गई प्रोग्राम फाइलों का एक बैकअप <code>.update-backup</code> में रहता है।'),
         ('Is there a difference between “Make clips” and “Get preview”?', '“Make clips” और “Get preview” में क्या फर्क है?', '<b>Make clips</b> does everything in one click. <b>Get preview</b> loads frames first so you can set the camera and game areas yourself, then you make the clips.', '<b>Make clips</b> एक क्लिक में सब करता है। <b>Get preview</b> पहले फ्रेम लोड करता है ताकि आप कैमरा और गेम एरिया खुद सेट कर सकें, फिर क्लिप बनाएँ।'),
@@ -317,16 +317,18 @@ def build(lang):
 {step(3, t('Write your own opening heading when you can', 'हो सके तो अपनी ओपनिंग हेडिंग लिखें'), t('A short, specific line stops the scroll better than a generic one.', 'छोटी, खास लाइन आम लाइन से बेहतर रोकती है।'))}
 {step(4, t('Finish in the Editor', 'एडिटर में पूरा करें'), t('Trim the first second, fix a word, then export once.', 'पहला सेकंड ट्रिम करें, शब्द ठीक करें, फिर एक बार एक्सपोर्ट करें।'))}
 {step(5, t('Keep an eye on Storage', 'Storage पर नज़र रखें'), t('Downloaded sources are the biggest files. Clean up after a big session.', 'डाउनलोड किए सोर्स सबसे बड़ी फाइलें हैं। बड़े सेशन के बाद सफाई करें।'))}
-<p style="margin-top:8mm;color:#6b6b80">{t('NeonClipping is made by Ajay K Meena. Star the project and read the latest guide at', 'NeonClipping अजय के मीणा ने बनाया है। प्रोजेक्ट को स्टार करें और ताज़ा गाइड यहाँ पढ़ें')} <b>{GH}</b>.</p>""")
+<p style="margin-top:8mm;color:#6b6b80">{t('ScaleMax is made by Ajay K Meena. Star the project and read the latest guide at', 'ScaleMax अजय के मीणा ने बनाया है। प्रोजेक्ट को स्टार करें और ताज़ा गाइड यहाँ पढ़ें')} <b>{GH}</b>.</p>""")
 
     font = '"Nirmala UI", "Mangal", "Segoe UI", sans-serif' if hi else '"Segoe UI", "Helvetica Neue", Arial, sans-serif'
-    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>NeonClipping {t("Guide", "गाइड")}</title><style>{CSS % {"font": font}}</style></head><body>{"".join(out)}</body></html>'
+    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>ScaleMax {t("Guide", "गाइड")}</title><style>{CSS % {"font": font}}</style></head><body>{"".join(out)}</body></html>'
 
 
 def main():
-    names = {'en': 'NeonClipping-Guide-English', 'hi': 'NeonClipping-Guide-Hindi'}
+    names = {'en': 'ScaleMax-Guide-English', 'hi': 'ScaleMax-Guide-Hindi'}
+    browser_path = os.environ.get('GUIDE_BROWSER')
     with sync_playwright() as p:
-        br = p.chromium.launch(channel='chrome', headless=True)
+        browser = {'executable_path': browser_path} if browser_path else {'channel': 'chrome'}
+        br = p.chromium.launch(**browser, headless=True)
         for lang, name in names.items():
             page = HERE / f'_{lang}.html'
             page.write_text(build(lang), encoding='utf-8')
@@ -334,7 +336,7 @@ def main():
             pg.goto(page.as_uri())
             pg.wait_for_timeout(1500)
             footer = ('<div style="width:100%;font-size:8px;color:#8a8a9a;padding:0 13mm;display:flex;justify-content:space-between;font-family:Segoe UI,Nirmala UI,sans-serif">'
-                      f'<span>NeonClipping · {GH}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
+                      f'<span>ScaleMax · {GH}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
             pg.pdf(path=str(DOCS / (name + '.pdf')), format='A4', print_background=True, display_header_footer=True, header_template='<div></div>', footer_template=footer,
                    margin={'top': '14mm', 'bottom': '16mm', 'left': '13mm', 'right': '13mm'})
             pg.close()

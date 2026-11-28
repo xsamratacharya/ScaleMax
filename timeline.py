@@ -1,4 +1,5 @@
 """Reversible cuts and framing. Render a draft from local media without changing inputs."""
+from scalemax_env import brand_env
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -122,8 +123,8 @@ def assemble(data, rows, output, probe, update, music=None):
 
 def attach(app, data, state, probe):
     def stock_api(path,params=None):
-        key=os.getenv("NEONCLIPPING_PEXELS_KEY")
-        if not key:raise HTTPException(409,"Configure NEONCLIPPING_PEXELS_KEY for stock search, or import your own B-roll.")
+        key=brand_env("SCALEMAX_PEXELS_KEY")
+        if not key:raise HTTPException(409,"Configure SCALEMAX_PEXELS_KEY for stock search, or import your own B-roll.")
         try:
             result=requests.get("https://api.pexels.com/videos/"+path,params=params,headers={"Authorization":key},timeout=20,allow_redirects=False)
             result.raise_for_status()

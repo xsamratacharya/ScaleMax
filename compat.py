@@ -5,6 +5,7 @@
 2. FFmpeg and FFprobe are required. If they are not installed, a portable copy is fetched once (static-ffmpeg) instead of every
    import and render failing.
 """
+from scalemax_env import brand_env
 import shutil
 
 def stub_av():
@@ -12,7 +13,7 @@ def stub_av():
     import sys, types
     stub = types.ModuleType('av')
     def _unavailable(*a, **k):
-        raise RuntimeError('PyAV is blocked or missing on this computer; NeonClipping decodes audio with FFmpeg instead.')
+        raise RuntimeError('PyAV is blocked or missing on this computer; ScaleMax decodes audio with FFmpeg instead.')
     stub.open = _unavailable
     stub.__neon_stub__ = True
     sys.modules['av'] = stub
@@ -81,12 +82,12 @@ def _apply_saved_data_folder():
     """neon_paths.json (written by the Storage panel) selects another data folder; the environment variable still wins."""
     import json
     from pathlib import Path
-    if _os.environ.get('NEONCLIPPING_DATA_DIR'):
+    if brand_env('SCALEMAX_DATA_DIR'):
         return
     try:
         value = json.loads((Path(__file__).resolve().parent / 'neon_paths.json').read_text(encoding='utf-8')).get('data_dir')
         if value and Path(value).is_absolute():
-            _os.environ['NEONCLIPPING_DATA_DIR'] = value
+            _os.environ['SCALEMAX_DATA_DIR'] = value
     except Exception:       # noqa: BLE001 - a broken settings file must never stop the app
         pass
 

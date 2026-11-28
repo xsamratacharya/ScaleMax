@@ -1,20 +1,20 @@
-"""Phone remote: use NeonClipping from a phone on the same Wi-Fi.
+"""Phone remote: use ScaleMax from a phone on the same Wi-Fi.
 
 The heavy work (recording, speech, rendering) always happens on the PC. The phone is a remote control and viewer:
 paste a live link, watch the chat-hype meter, press "clip the last 20 s", and play / save the clips.
 
 Safety rules (this opens the tool to your home network, so they are strict):
-  * It is OFF unless NeonClipping is started with NEONCLIPPING_LAN=1 (the "Start-NeonClipping-Phone" shortcut).
+  * It is OFF unless ScaleMax is started with SCALEMAX_LAN=1 (the "Start-ScaleMax-Phone" shortcut).
     Without it the server only listens on 127.0.0.1 and nothing here is reachable.
   * Anything that is not the PC itself needs a 6-digit PIN (shown only on the PC, stored in data/phone.json). After 5 wrong
     tries an address is locked for 10 minutes. A correct PIN gives an HttpOnly cookie.
   * Even with the PIN a phone can only use the live, library, make, status, clips, feedback and creators routes. Uploads,
     file-based tools, the queue and every /phone route stay PC-only.
 """
+from scalemax_env import brand_env
 import hmac
 import hashlib
 import json
-import os
 import secrets
 import socket
 import time
@@ -39,7 +39,7 @@ def allowed(path):
 
 
 def lan_enabled():
-    return os.environ.get('NEONCLIPPING_LAN') == '1'
+    return brand_env('SCALEMAX_LAN') == '1'
 
 
 def lan_ips():
@@ -94,7 +94,7 @@ def attach(app, data, root):
         return bool(got) and hmac.compare_digest(got, token(load()))
 
     def port_of(request):
-        return os.environ.get('NEONCLIPPING_PORT') or str(request.url.port or 8770)
+        return brand_env('SCALEMAX_PORT') or str(request.url.port or 8770)
 
     @app.middleware('http')
     async def gate(request: Request, call_next):
@@ -151,14 +151,14 @@ def attach(app, data, root):
 
     @app.get('/manifest.webmanifest')
     def manifest():
-        return JSONResponse({'name': 'NeonClipping', 'short_name': 'NeonClip', 'start_url': '/m', 'scope': '/', 'display': 'standalone',
-                             'background_color': '#0b0912', 'theme_color': '#0b0912',
+        return JSONResponse({'name': 'ScaleMax', 'short_name': 'ScaleMax', 'start_url': '/m', 'scope': '/', 'display': 'standalone',
+                             'background_color': '#0a101b', 'theme_color': '#0a101b',
                              'icons': [{'src': '/phone-icon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}]},
                             media_type='application/manifest+json')
 
     @app.get('/phone-icon.svg')
     def icon():
-        svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0b0912'/>"
-               "<text x='8' y='46' font-family='Impact,Arial Black' font-size='38' fill='#ff4ba5'>N</text>"
-               "<path d='M34 40 L52 22 M40 22 H52 V34' stroke='#58e8f7' stroke-width='5' fill='none' stroke-linecap='round'/></svg>")
+        svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#142439'/>"
+               "<path d='M13 47 27 33v14zm14-14 12-12v26H27zm12-12 12-10v36H39z' fill='#4de4bc'/>"
+               "<path d='M13 53h38' stroke='#8ab8fa' stroke-width='3' stroke-linecap='round'/></svg>")
         return Response(svg, media_type='image/svg+xml')

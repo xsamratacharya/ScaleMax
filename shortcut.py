@@ -1,9 +1,9 @@
 """Come back in one click (9B): a Desktop + Start Menu shortcut, and "Install as app" in the browser.
 
 The Windows one-click installer already makes a Desktop shortcut; people who installed with git or an AI assistant had none. The
-shortcut runs open.ps1 (Windows) / open.sh, which only opens the browser when NeonClipping is already running and starts it first
+shortcut runs open.ps1 (Windows) / open.sh, which only opens the browser when ScaleMax is already running and starts it first
 otherwise, so a second click never starts a second copy on another port.
-The browser install uses /app.webmanifest (start_url '/', standalone window): Chrome and Edge show "Install NeonClipping".
+The browser install uses /app.webmanifest (start_url '/', standalone window): Chrome and Edge show "Install ScaleMax".
 """
 import os
 import platform
@@ -12,17 +12,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-OPEN_PS1 = r'''# NeonClipping: open it if it is running, start it if not (used by the Desktop / Start Menu shortcut)
-$port = if ($env:NEONCLIPPING_PORT) { $env:NEONCLIPPING_PORT } else { '8770' }
+OPEN_PS1 = r'''# ScaleMax: open it if it is running, start it if not (used by the Desktop / Start Menu shortcut)
+$port = if ($env:SCALEMAX_PORT) { $env:SCALEMAX_PORT } elseif ($env:NEONCLIPPING_PORT) { $env:NEONCLIPPING_PORT } else { '8770' }
 try { Invoke-WebRequest "http://127.0.0.1:$port/healthz" -UseBasicParsing -TimeoutSec 2 | Out-Null; Start-Process "http://127.0.0.1:$port"; exit }
 catch { & (Join-Path $PSScriptRoot 'run.ps1') }
 '''
 OPEN_SH = '''#!/bin/sh
-# NeonClipping: open it if it is running, start it if not
+# ScaleMax: open it if it is running, start it if not
 cd "$(dirname "$0")"
-PORT="${NEONCLIPPING_PORT:-8770}"
+PORT="${SCALEMAX_PORT:-${NEONCLIPPING_PORT:-8770}}"
 URL="http://127.0.0.1:$PORT"
-if curl -fsS "$URL/healthz" >/dev/null 2>&1; then (open "$URL" 2>/dev/null || xdg-open "$URL"); else ./run.sh; fi
+if curl -fsS "$URL/healthz" >/dev/null 2>&1; then (open "$URL" 2>/dev/null || xdg-open "$URL"); else bash run.sh; fi
 '''
 
 
@@ -39,16 +39,16 @@ def create():
     if system == 'Windows':
         opener = ROOT / 'open.ps1'
         _write(opener, OPEN_PS1)
-        icon = ROOT / 'neonclipping.ico'
+        icon = ROOT / 'scalemax.ico'
         places = [Path(os.environ.get('USERPROFILE', '~')) / 'Desktop',
                   Path(os.environ.get('APPDATA', '')) / 'Microsoft' / 'Windows' / 'Start Menu' / 'Programs']
         for place in places:
             if not place.is_dir():
                 continue
-            link = place / 'NeonClipping.lnk'
+            link = place / 'ScaleMax.lnk'
             script = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{link}');$s.TargetPath='powershell.exe';"
                       "$s.Arguments='-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File \"{opener}\"';$s.WorkingDirectory='{root}';"
-                      "$s.Description='NeonClipping: long video to captioned clips';{icon}$s.Save()").format(
+                      "$s.Description='ScaleMax: long video to captioned clips';{icon}$s.Save()").format(
                 link=str(link).replace("'", "''"), opener=str(opener).replace("'", "''"), root=str(ROOT).replace("'", "''"),
                 icon=("$s.IconLocation='" + str(icon).replace("'", "''") + "';") if icon.exists() else '')
             r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', script], capture_output=True, text=True, timeout=30)
@@ -59,23 +59,23 @@ def create():
     _write(opener, OPEN_SH, 0o755)
     desk = Path.home() / 'Desktop'
     if system == 'Darwin' and desk.is_dir():
-        cmd = desk / 'NeonClipping.command'
+        cmd = desk / 'ScaleMax.command'
         _write(cmd, f'#!/bin/sh\n"{opener}"\n', 0o755)
         made.append(str(cmd))
     elif desk.is_dir() or (Path.home() / '.local/share/applications').is_dir():
-        entry = ('[Desktop Entry]\nType=Application\nName=NeonClipping\nComment=Long video to captioned clips\n'
+        entry = ('[Desktop Entry]\nType=Application\nName=ScaleMax\nComment=Long video to captioned clips\n'
                  f'Exec=sh "{opener}"\nTerminal=false\n')
         for place in (desk, Path.home() / '.local/share/applications'):
             if place.is_dir():
-                f = place / 'neonclipping.desktop'
+                f = place / 'scalemax.desktop'
                 _write(f, entry, 0o755)
                 made.append(str(f))
     return {'made': made, 'note': 'Shortcut made.' if made else 'No Desktop folder found.'}
 
 
 def manifest():
-    return {'name': 'NeonClipping', 'short_name': 'NeonClipping', 'start_url': '/', 'scope': '/', 'display': 'standalone',
-            'background_color': '#0b0912', 'theme_color': '#ff3d6e', 'description': 'Long video to captioned 9:16 clips, on your own PC.',
+    return {'name': 'ScaleMax', 'short_name': 'ScaleMax', 'start_url': '/', 'scope': '/', 'display': 'standalone',
+            'background_color': '#0a101b', 'theme_color': '#4de4bc', 'description': 'Long video to captioned 9:16 clips, on your own PC.',
             'icons': [{'src': '/phone-icon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}]}
 
 

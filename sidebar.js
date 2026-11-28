@@ -14,6 +14,13 @@
     const side = document.querySelector('aside.sidebar');
     if (!side || $('side-storage')) return;
     const anchor = $('report-side') || side.querySelector('.side-note');
+    const utility = side.querySelector('.sidebar-utility');
+    if (utility) {
+      const narrow = window.matchMedia('(max-width: 760px)');
+      const syncUtility = () => { utility.open = !narrow.matches; };
+      syncUtility();
+      narrow.addEventListener('change', syncUtility);
+    }
 
     // ---- Storage card
     const card = document.createElement('button');
@@ -59,16 +66,16 @@
           (a.count ? 'Free ' + gb(a.bytes) + ' (' + a.count + ')' : 'Nothing to clean') + '</button></div>';
       }).join('');
       $('sd-body').innerHTML =
-        '<div class="sd-summary"><div><b>' + gb(s.total) + '</b><small>used by NeonClipping</small></div><div><b>' + gb(s.free) + '</b><small>free on this drive</small></div>' +
+        '<div class="sd-summary"><div><b>' + gb(s.total) + '</b><small>used by ScaleMax</small></div><div><b>' + gb(s.free) + '</b><small>free on this drive</small></div>' +
         '<div><b>' + s.clips.count + ' clips</b><small>' + gb(s.clips.bytes) + '</small></div><div><b>' + gb(s.models) + '</b><small>AI models</small></div></div>' +
         (s.busy ? '<p class="sd-warn">A job is running. Clean-up is paused until it finishes.</p>' : '') +
         rows +
         '<div class="sd-row"><div><b>Delete old clips</b><small>Removes finished clips (video, captions, cover) older than the days you choose. This cannot be undone. Download the ones you want first.</small></div>' +
         '<div class="sd-inline"><input type="number" id="sd-days" min="1" max="3650" value="30" aria-label="Days"><span>days</span><button type="button" class="mini-btn warn" id="sd-old">Check</button></div></div>' +
         '<div class="sd-row"><div><b>Open the folder</b><small>Show your clips and downloads in the file explorer.</small></div><button type="button" class="mini-btn" id="sd-open">Open folder</button></div>' +
-        '<div class="sd-folder"><b>Where NeonClipping saves its files</b><small id="sd-current">' + esc(s.folder) + (s.configured ? '' : ' (default)') + '</small>' +
-        '<div class="sd-inline"><input type="text" id="sd-path" placeholder="D:\\NeonClippingData" value="' + esc(s.configured || '') + '" aria-label="Data folder"><button type="button" class="mini-btn" id="sd-folder-save">Save and restart</button></div>' +
-        '<small>Use a drive with more free space. NeonClipping restarts to use it. Files already saved stay in the old folder, so delete them above first or copy that folder yourself. Leave empty to go back to the default.</small></div>' +
+        '<div class="sd-folder"><b>Where ScaleMax saves its files</b><small id="sd-current">' + esc(s.folder) + (s.configured ? '' : ' (default)') + '</small>' +
+        '<div class="sd-inline"><input type="text" id="sd-path" placeholder="D:\\ScaleMaxData" value="' + esc(s.configured || '') + '" aria-label="Data folder"><button type="button" class="mini-btn" id="sd-folder-save">Save and restart</button></div>' +
+        '<small>Use a drive with more free space. ScaleMax restarts to use it. Files already saved stay in the old folder, so delete them above first or copy that folder yourself. Leave empty to go back to the default.</small></div>' +
         '<p id="sd-msg" class="sd-msg" role="status"></p>';
     }
 
@@ -104,7 +111,7 @@
       if (e.target.id === 'sd-folder-save') {
         try {
           const path = $('sd-path').value.trim();
-          if (!confirm(path ? 'Save new files in ' + path + ' and restart NeonClipping now?' : 'Go back to the default folder and restart NeonClipping now?')) return;
+          if (!confirm(path ? 'Save new files in ' + path + ' and restart ScaleMax now?' : 'Go back to the default folder and restart ScaleMax now?')) return;
           await api('/storage/folder', { path, restart: true });
           msg('Restarting… this page reloads by itself.');
           for (let i = 0; i < 90; i++) {
@@ -129,8 +136,9 @@
       try {
         const u = await api('/update/status');
         const line = $('side-version-line');
-        if (u.checkout) line.textContent = 'Developer copy (update with git)';
+        if (u.checkout) line.textContent = 'Source checkout';
         else if (u.available) { line.textContent = 'New version ready'; ver.classList.add('low'); }
+        else if (!u.can_update) line.textContent = 'Update source not configured';
         else line.textContent = 'Up to date' + (u.current ? ' · ' + u.current : '');
       } catch (e) { $('side-version-line').textContent = 'Could not check'; }
     }

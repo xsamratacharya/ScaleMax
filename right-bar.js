@@ -10,7 +10,7 @@
   const POS = [['Top', 520], ['Middle', 950], ['Bottom', 1450]];
   const QUAL = [['720p', '720'], ['1080p', '1080'], ['4K', '2160']];
   const ASPECT = [['9:16', 'vertical'], ['1:1', 'square'], ['4:5', 'portrait'], ['3:4', 'threefour'], ['16:9', 'landscape']];
-  let tab = 'caption', open = true;
+  let tab = 'output';
 
   function setField(id, value) {
     const el = $(id); if (!el) return;
@@ -23,7 +23,7 @@
   const curLayout = () => { try { return typeof layout === 'string' ? layout : 'stack'; } catch (e) { return 'stack'; } };
 
   function layoutSvg(id) {
-    const g = '#4a4a5a', c = '#ff3d6e', r = (x, y, w, h, f) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + f + '"/>';
+    const g = '#3c465e', c = '#a9a7ff', r = (x, y, w, h, f) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + f + '"/>';
     const body = { stack: r(0, 0, 36, 22, c) + r(0, 22, 36, 42, g), bottom: r(0, 0, 36, 42, g) + r(0, 42, 36, 22, c), blur: r(0, 0, 36, 64, '#2a2a38') + r(0, 18, 36, 28, g), fill: r(0, 0, 36, 64, g), game: r(0, 0, 36, 64, g),
       pip_tl: r(0, 0, 36, 64, g) + r(3, 3, 14, 14, c), pip_tr: r(0, 0, 36, 64, g) + r(19, 3, 14, 14, c), pip_bl: r(0, 0, 36, 64, g) + r(3, 47, 14, 14, c), pip_br: r(0, 0, 36, 64, g) + r(19, 47, 14, 14, c),
       circle: r(0, 0, 36, 64, g) + '<circle cx="18" cy="48" r="9" fill="' + c + '"/>', side: r(0, 0, 18, 64, c) + r(18, 0, 18, 64, g) }[id] || r(0, 0, 36, 64, g);
@@ -33,7 +33,11 @@
 
   function drawPane() {
     const pane = $('rb-pane'); if (!pane) return;
-    document.querySelectorAll('#rb-tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    document.querySelectorAll('#rb-tabs [data-tab]').forEach(b => {
+      const selected = b.dataset.tab === tab;
+      b.classList.toggle('on', selected);
+      b.setAttribute('aria-pressed', String(selected));
+    });
     if (tab === 'caption') {
       pane.innerHTML = '<div class="rb-styles">' + STYLES.map(([k, n]) => '<button type="button" class="rb-style' + (curStyle() === k ? ' on' : '') + '" data-style="' + k + '"><canvas width="132" height="46" data-demo="' + k + '"></canvas><small>' + n + '</small></button>').join('') + '</div>' +
         '<h4>Position</h4><div class="rb-row">' + POS.map(([n, v]) => chip('data-pos="' + v + '"', n, Math.abs(Number(cur('caption-y')) - v) < 200 && !(v === 1450 && Number(cur('caption-y')) < 1200) && !(v === 520 && Number(cur('caption-y')) > 700))).join('') + '</div>' +
@@ -48,7 +52,7 @@
     } else {
       pane.innerHTML = '<h4>Shape</h4><div class="rb-row">' + ASPECT.map(([n, v]) => chip('data-asp="' + v + '"', n, cur('aspect') === v)).join('') + '</div>' +
         '<h4>Download quality</h4><div class="rb-row">' + QUAL.map(([n, v]) => chip('data-q="' + v + '"', n, cur('srcq') === v)).join('') + '</div>' +
-        '<h4>Clips</h4><div class="rb-row">' + [3, 5, 8, 12].map(n => chip('data-n="' + n + '"', n, Number(cur('count')) === n)).join('') + '</div>';
+        '<h4>Clips</h4><div class="rb-row">' + [3, 4, 5, 8, 12].map(n => chip('data-n="' + n + '"', n, Number(cur('count')) === n)).join('') + '</div>';
     }
   }
 
@@ -56,10 +60,17 @@
   function mirror() {
     const dst = $('rb-canvas');
     try {
-      if (dst && typeof pc !== 'undefined' && pc.canvas && document.body.classList.contains('rb-open')) {
+      if (dst && typeof pc !== 'undefined' && pc.canvas && document.body.classList.contains('rb-open') && !$('editor-view').hidden) {
         const x = dst.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, dst.width, dst.height);
-        if (typeof c !== 'undefined' && c.width && typeof still !== 'undefined') x.drawImage(pc.canvas, 0, 0, dst.width, dst.height);
-        if (!window.__rbHint) { window.__rbHint = 1; }
+        const hasFrame = Boolean((typeof still !== 'undefined' && still) ||
+          (typeof id !== 'undefined' && id && typeof v !== 'undefined' && v.readyState >= 2));
+        if (hasFrame && pc.canvas.width && pc.canvas.height) {
+          const scale = Math.min(dst.width / pc.canvas.width, dst.height / pc.canvas.height);
+          const width = pc.canvas.width * scale, height = pc.canvas.height * scale;
+          x.drawImage(pc.canvas, (dst.width - width) / 2, (dst.height - height) / 2, width, height);
+        }
+        const sample = $('rb-empty');
+        if (sample.hidden !== hasFrame) sample.hidden = hasFrame;
       }
     } catch (e) { /* page preview not ready */ }
     requestAnimationFrame(mirror);
@@ -89,25 +100,62 @@
         const pct = typeof r.p === 'number' ? Math.max(2, Math.min(100, Math.round(r.p * 100))) : null;
         return '<div class="rb-row2"><div class="rb-top"><b>' + esc(r.t) + '</b>' + (r.wait ? '<span class="rb-pct">waiting</span>' : '<span class="rb-pct">' + (pct == null ? '…' : pct + '%') + '</span>') + '</div>' +
           (r.wait ? '' : '<div class="rb-bar"><i' + (pct == null ? ' class="indet"' : ' style="width:' + pct + '%"') + '></i></div>') + '<small>' + esc(String(r.s).slice(0, 120)) + '</small></div>';
-      }).join('') : '<small class="rb-empty">Nothing is being made right now.</small>';
+      }).join('') : '';
     } catch (e) { live.innerHTML = '<small class="rb-empty">Activity is unavailable.</small>'; }
   }
 
   function init() {
     if ($('right-bar')) return;
     const bar = document.createElement('aside');
-    bar.id = 'right-bar'; bar.className = 'right-bar';
-    bar.innerHTML = '<button type="button" id="rb-toggle" class="rb-toggle" aria-label="Open or close the live preview">▶</button>' +
-      '<div class="rb-inner"><div class="rb-head"><b>Live Preview (9:16)</b><span class="rb-badge">● Real-time style preview</span></div>' +
-      '<div class="rb-stage"><canvas id="rb-canvas" width="360" height="640"></canvas><div class="rb-empty-note" id="rb-empty">Paste a link and press Get preview to see your clip here.</div></div>' +
-      '<button type="button" class="rb-make" id="rb-make" style="background:linear-gradient(90deg,#35e0d0,#c8f94b)!important;color:#10101a!important">⚡ Make clips</button><div id="rb-live"></div>' +
-      '<div class="rb-tabs" id="rb-tabs">' + [['caption', 'Aa Caption'], ['layout', '▦ Layout'], ['heading', '✦ Heading'], ['output', '⚙ Output']].map(([k, n]) => '<button type="button" data-tab="' + k + '">' + n + '</button>').join('') + '</div>' +
-      '<div class="rb-pane" id="rb-pane"></div></div>';
+    bar.id = 'right-bar';
+    bar.className = 'right-bar';
+    bar.setAttribute('aria-label', 'Clip preview');
+    bar.innerHTML = '<div class="rb-inner" id="rb-content"><div class="rb-head"><b>Clip preview</b>' +
+      '<div class="rb-head-actions"><span class="rb-badge" id="rb-format">9:16</span>' +
+      '<button type="button" id="rb-close" aria-label="Close clip preview">×</button></div></div>' +
+      '<div class="rb-stage"><canvas id="rb-canvas" width="360" height="640" aria-label="Current clip preview"></canvas>' +
+      '<div class="rb-empty-note rb-sample" id="rb-empty"><span class="rb-sample-label">Sample frame</span></div></div>' +
+      '<div id="rb-live"></div><div class="rb-tabs" id="rb-tabs" aria-label="Preview settings">' +
+      [['caption', 'Caption'], ['layout', 'Layout'], ['heading', 'Heading'], ['output', 'Output']].map(([k, n]) => '<button type="button" data-tab="' + k + '">' + n + '</button>').join('') + '</div>' +
+      '<div class="rb-pane" id="rb-pane"></div><button type="button" class="rb-make" id="rb-make">Make clips</button></div>';
     document.body.append(bar);
-    try { open = localStorage.getItem('neon-rightbar') !== '0' && window.innerWidth > 1280; } catch (e) { /* ignore */ }
-    const set = on => { document.body.classList.toggle('rb-open', on); $('rb-toggle').textContent = on ? '▶' : '◀'; try { localStorage.setItem('neon-rightbar', on ? '1' : '0'); } catch (e) { /* ignore */ } };
-    set(open);
-    $('rb-toggle').onclick = () => set(!document.body.classList.contains('rb-open'));
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.id = 'rb-toggle';
+    toggle.className = 'workspace-preview-toggle';
+    toggle.innerHTML = '<span aria-hidden="true">▣</span> Preview';
+    toggle.setAttribute('aria-controls', 'rb-content');
+    document.querySelector('.workspace-header').append(toggle);
+    const wide = window.matchMedia('(min-width: 1180px)');
+    const isOpen = () => document.body.classList.contains('rb-open');
+    let preferOpen = true;
+    try { preferOpen = localStorage.getItem('neon-rightbar') !== '0'; } catch (e) { /* ignore */ }
+    function set(on, byUser = false) {
+      document.body.classList.toggle('rb-open', on);
+      bar.inert = !on;
+      toggle.setAttribute('aria-expanded', String(on));
+      if (byUser && wide.matches) {
+        preferOpen = on;
+        try { localStorage.setItem('neon-rightbar', on ? '1' : '0'); } catch (e) { /* ignore */ }
+      }
+    }
+    set(wide.matches && preferOpen);
+    wide.addEventListener('change', event => set(event.matches && preferOpen));
+    function closePreview() {
+      set(false, true);
+      toggle.focus();
+    }
+    toggle.onclick = () => {
+      if (isOpen()) closePreview();
+      else {
+        set(true, true);
+        if (!wide.matches) $('rb-close').focus();
+      }
+    };
+    $('rb-close').onclick = closePreview;
+    bar.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closePreview();
+    });
     bar.addEventListener('click', e => {
       const t = e.target; let b;
       if (t.closest('#rb-make')) { const m = $('make'); if (m) { m.click(); setTimeout(refresh, 800); } return; }
@@ -124,8 +172,10 @@
     });
     bar.addEventListener('change', e => { const cb = e.target.closest('[data-cb]'); if (cb) { setField(cb.dataset.cb, cb.checked); } });
     bar.addEventListener('input', e => { if (e.target.id === 'rb-hook') setField('hook', e.target.value); });
+    const syncFormat = () => { $('rb-format').textContent = (ASPECT.find(([, key]) => key === cur('aspect')) || ASPECT[0])[0]; };
+    $('aspect').addEventListener('change', syncFormat);
+    syncFormat();
     drawPane(); mirror(); refresh(); setInterval(refresh, 2000);
-    setInterval(() => { const e = $('rb-empty'); if (e) { try { e.style.display = (typeof sourceW !== 'undefined' && sourceW) ? 'none' : ''; } catch (x) { /* ignore */ } } }, 700);
   }
   if (document.readyState === 'complete') setTimeout(init, 600); else window.addEventListener('load', () => setTimeout(init, 600));
 })();

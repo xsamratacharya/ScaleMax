@@ -1,11 +1,11 @@
-# Contributing to NeonClipping
+# Contributing to ScaleMax
 
 Bug reports, ideas and pull requests are welcome.
 
 - **Report a problem:** use *Report a problem* inside the app (it writes a clear report) or open a GitHub issue.
 - **Pull requests:** keep one change per pull request, add or update a test in `tests/`, and run
   `python -m unittest discover -s tests -p "test_*.py"` before sending it.
-- **Licence:** NeonClipping is licensed under the **AGPL-3.0** (see `LICENSE` and `NOTICE`). By sending a pull request you agree
+- **Licence:** ScaleMax is licensed under the **AGPL-3.0** (see `LICENSE` and `NOTICE`). By sending a pull request you agree
   to the [Contributor License Agreement](CLA.md). Add this line to your pull request description:
 
   > I have read the NeonClipping CLA and I agree to it.

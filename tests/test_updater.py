@@ -13,7 +13,7 @@ def fake_zip(files):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w') as z:
         for name, text in files.items():
-            z.writestr('neonclipping-main/' + name, text)
+            z.writestr('scalemax-main/' + name, text)
     return buf.getvalue()
 
 
@@ -27,6 +27,9 @@ class FakeResponse(io.BytesIO):
 
 class UpdaterTests(unittest.TestCase):
     def setUp(self):
+        repo = mock.patch.object(updater, 'REPO', 'example/scalemax')
+        repo.start()
+        self.addCleanup(repo.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / 'app.py').write_text('old', encoding='utf-8')
@@ -51,6 +54,12 @@ class UpdaterTests(unittest.TestCase):
             self.assertFalse(updater.status(self.root)['available'])
         with mock.patch.object(updater, 'latest', return_value=''):
             self.assertFalse(updater.status(self.root)['available'])
+
+    def test_updates_disabled_without_repo(self):
+        with mock.patch.object(updater, 'REPO', ''), mock.patch.object(updater, '_request') as request:
+            self.assertFalse(updater.status(self.root)['can_update'])
+            self.assertFalse(updater.apply(self.root, lambda: False)[0])
+            request.assert_not_called()
 
     def test_git_checkout_is_never_updated(self):
         (self.root / '.git').mkdir()

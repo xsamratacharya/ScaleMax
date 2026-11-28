@@ -1,9 +1,9 @@
-"""In-app updates from GitHub, so people who already installed NeonClipping get new versions without running the installer again.
+"""In-app updates from GitHub, so people who already installed ScaleMax get new versions without running the installer again.
 
 How it works
   * The installed version is the commit id in `.neon_version` (written by the installer and by this updater). A git checkout is
     never touched: developers update with git.
-  * The newest version is the head commit of the `main` branch on GitHub (one small request, cached, offline-safe).
+  * With SCALEMAX_UPDATE_REPO set to owner/repo, the newest version is the head commit of the `main` branch on GitHub (one small request, cached, offline-safe).
   * Updating downloads the repository zip, replaces the program files and keeps your data (data/, models/, .venv, cache/,
     logs). If requirements.txt changed the packages are installed too, the old files are kept once in `.update-backup/`,
     then the app restarts itself.
@@ -12,9 +12,7 @@ Everything here is user-triggered from the page; nothing is sent to GitHub excep
 from pathlib import Path
 import io, os, shutil, subprocess, sys, threading, time, urllib.request, zipfile
 
-REPO = 'iamajmeena/neonclipping'
-API = f'https://api.github.com/repos/{REPO}/commits/main'
-ZIP = f'https://codeload.github.com/{REPO}/zip/refs/heads/main'
+REPO = os.environ.get('SCALEMAX_UPDATE_REPO', '').strip()
 KEEP = {'data', 'models', '.venv', 'venv', 'cache', '__pycache__', '.git', '.update-backup', '.neon_version', 'server.log',
         'server.stdout.log', 'server.stderr.log', 'server-error.log'}
 CACHE_SECONDS = 1800
@@ -24,7 +22,7 @@ _latest = {'sha': '', 'at': 0.0}
 
 
 def _request(url, timeout=10, accept=None):
-    req = urllib.request.Request(url, headers={'User-Agent': 'NeonClipping-updater', **({'Accept': accept} if accept else {})})
+    req = urllib.request.Request(url, headers={'User-Agent': 'ScaleMax-updater', **({'Accept': accept} if accept else {})})
     return urllib.request.urlopen(req, timeout=timeout)
 
 
@@ -41,10 +39,12 @@ def is_checkout(root):
 
 def latest(force=False):
     """Head commit id of main on GitHub, or '' when offline."""
+    if not REPO:
+        return ''
     if not force and _latest['sha'] and time.time() - _latest['at'] < CACHE_SECONDS:
         return _latest['sha']
     try:
-        with _request(API, 6, 'application/vnd.github.sha') as r:
+        with _request(f'https://api.github.com/repos/{REPO}/commits/main', 6, 'application/vnd.github.sha') as r:
             sha = r.read(200).decode('ascii', 'ignore').strip()
         if len(sha) == 40 and all(c in '0123456789abcdef' for c in sha):
             _latest.update(sha=sha, at=time.time())
@@ -56,10 +56,11 @@ def latest(force=False):
 
 def status(root, busy=False):
     cur = current(root)
-    new = latest()
     checkout = is_checkout(root)
-    return {'current': cur[:7], 'latest': new[:7], 'available': bool(new) and new != cur and not checkout,
-            'can_update': not checkout, 'checkout': checkout, 'busy': bool(busy),
+    can_update = bool(REPO) and not checkout
+    new = latest() if can_update else ''
+    return {'current': cur[:7], 'latest': new[:7], 'available': bool(new) and new != cur and can_update,
+            'can_update': can_update, 'checkout': checkout, 'busy': bool(busy),
             **{k: _state[k] for k in ('stage', 'error', 'running', 'done')}}
 
 
@@ -78,13 +79,13 @@ def _safe_target(root, rel):
 def _install(root, sha):
     root = Path(root)
     _set(stage='Downloading the new version...', error='', running=True, done=False)
-    with _request(ZIP, 60) as r:
+    with _request(f'https://codeload.github.com/{REPO}/zip/refs/heads/main', 60) as r:
         raw = r.read(300 * 1024 * 1024)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         names = z.namelist()
         prefix = names[0].split('/')[0] + '/'
         if prefix + 'app.py' not in names:
-            raise RuntimeError('The download does not look like NeonClipping (app.py missing).')
+            raise RuntimeError('The download does not look like ScaleMax (app.py missing).')
         _set(stage='Installing files...')
         backup = root / '.update-backup'
         if backup.exists():
@@ -110,7 +111,7 @@ def _install(root, sha):
         if r.returncode:
             raise RuntimeError('Packages could not be installed: ' + (r.stderr or r.stdout)[-300:])
     (root / '.neon_version').write_text(sha, encoding='utf-8')
-    _set(stage='Restarting NeonClipping...', done=True)
+    _set(stage='Restarting ScaleMax...', done=True)
 
 
 def restart(root):
@@ -133,6 +134,8 @@ def apply(root, busy_fn):
     root = Path(root)
     if is_checkout(root):
         return False, 'This is a git checkout. Update it with git pull.'
+    if not REPO:
+        return False, 'No ScaleMax update repository is configured.'
     with _lock:
         if _state['running']:
             return False, 'An update is already running.'

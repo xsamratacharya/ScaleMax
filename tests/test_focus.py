@@ -2,7 +2,7 @@ import unittest
 import curation
 class Focus(unittest.TestCase):
     def test_filters_require_whole_phrases_and_support_unicode(self):
-        self.assertTrue(curation.passes_filters('This is a neon clipping tool',['neon clipping'],['sponsor']))
+        self.assertTrue(curation.passes_filters('This is a scalemax tool',['scalemax'],['sponsor']))
         self.assertFalse(curation.passes_filters('A spaceship flies',['ship']))
         self.assertFalse(curation.passes_filters('This is a sponsor message',[],['sponsor']))
         self.assertTrue(curation.passes_filters('यह पुलिस की गाड़ी है',['पुलिस'],[]))

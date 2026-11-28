@@ -5,9 +5,9 @@
   const $ = id => document.getElementById(id);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MODE_INFO = {
-    fast: ['⚡', 'Fast', 'About 2-3 min. Every PC. Most features on.'],
-    balanced: ['⚖', 'Balanced', 'A bit slower. AI fixes spellings and reads the whole talk.'],
-    deep: ['🔬', 'Best', 'Slowest. Full video scan and the fairest comparing.'],
+    fast: ['Fast', 'Find standout moments with a lighter scan.'],
+    balanced: ['Balanced', 'Review the full transcript and refine captions.'],
+    deep: ['Best', 'Scan more footage and compare top moments twice.'],
   };
   const LOAD = { light: ['Light', 'l'], medium: ['Medium', 'm'], heavy: ['Heavy', 'h'] };
   let cat = null, own = {};
@@ -17,7 +17,7 @@
   const isOn = f => (f.key in own) ? own[f.key] : f.modes.includes(mode());
   let panelOpen = false;          // closed by default: the home screen stays calm
   const whatLabel = () => { const n = Object.keys(own).length, on = cat ? cat.features.filter(isOn).length : 0;
-    return '☰ What runs in ' + esc((MODE_INFO[mode()] || [, mode()])[1]) + ' <small>' + on + ' on</small>' + (n ? ' <i>' + n + ' changed</i>' : '') + ' <b>' + (panelOpen ? '▴' : '▾') + '</b>'; };
+    return 'What runs in ' + esc((MODE_INFO[mode()] || [mode()])[0]) + ' <small>' + on + ' on</small>' + (n ? ' <i>' + n + ' changed</i>' : '') + ' <b>' + (panelOpen ? '▴' : '▾') + '</b>'; };
 
   function ensureBalancedOption() {
     const sel = $('mode'); if (!sel || [...sel.options].some(o => o.value === 'balanced')) return;
@@ -27,16 +27,22 @@
 
   function draw() {
     const box = $('mode-tiles'); if (!box || !cat) return;
-    const m = mode(), extra = Object.keys(own).length;
-    box.innerHTML = '<div class="mt-row">' + cat.modes.map(x => { const [ic, name, line] = MODE_INFO[x.key] || ['', x.label, '']; return '<button type="button" class="mt' + (x.key === m ? ' on' : '') + '" data-mode="' + x.key + '"><span class="mt-ic">' + ic + '</span><b>' + esc(name) + '</b><small>' + esc(line) + '</small></button>'; }).join('') +
+    const m = mode();
+    const focused = box.contains(document.activeElement) ? document.activeElement : null;
+    const focusMode = focused?.dataset.mode;
+    const focusFeature = focused?.dataset.feat;
+    box.innerHTML = '<div class="mt-row">' + cat.modes.map(x => { const [name, line] = MODE_INFO[x.key] || [x.label, '']; return '<button type="button" class="mt' + (x.key === m ? ' on' : '') + '" data-mode="' + x.key + '" aria-pressed="' + (x.key === m) + '"><span class="mt-ic" aria-hidden="true"><i></i><i></i><i></i></span><b>' + esc(name) + '</b><small>' + esc(line) + '</small></button>'; }).join('') +
       '</div><div class="mt-foot"><button type="button" class="mt-link what' + (panelOpen ? ' open' : '') + '" id="mt-what" aria-expanded="' + panelOpen + '">' + whatLabel() + '</button></div>' +
       '<div class="mt-panel" id="mt-panel"' + (panelOpen ? '' : ' hidden') + '></div>';
     if (panelOpen) drawPanel();
+    if (focusMode) box.querySelector('[data-mode="' + CSS.escape(focusMode) + '"]')?.focus();
+    else if (focusFeature) box.querySelector('[data-feat="' + CSS.escape(focusFeature) + '"]')?.focus();
+    else if (focused?.id) ($(focused.id) || $('mt-what'))?.focus();
   }
 
   function drawPanel() {
     const p = $('mt-panel'); if (!p || !cat) return;
-    p.innerHTML = '<div class="mt-panel-head"><b>What runs in ' + esc((MODE_INFO[mode()] || [, mode()])[1]) + '</b><small>Tap a tile to switch it on or off. Your choice stays for next time.</small>' +
+    p.innerHTML = '<div class="mt-panel-head"><b>What runs in ' + esc((MODE_INFO[mode()] || [mode()])[0]) + '</b><small>Tap a tile to switch it on or off. Your choice stays for next time.</small>' +
       (Object.keys(own).length ? '<button type="button" class="mt-link" id="mt-reset">Back to the mode\'s choice</button>' : '') + '</div><div class="mt-feats">' +
       cat.features.map(f => { const on = isOn(f), [ln, lc] = LOAD[f.load] || ['', '']; return '<button type="button" class="mf' + (on ? ' on' : '') + (f.key in own ? ' own' : '') + '" data-feat="' + f.key + '" aria-pressed="' + on + '"><span class="mf-top"><b>' + esc(f.name) + '</b><span class="ld ' + lc + '">' + ln + '</span></span><small>' + esc(f.line) + '</small><span class="mf-sw">' + (on ? 'ON' : 'OFF') + '</span></button>'; }).join('') + '</div>';
   }
@@ -77,20 +83,20 @@
   }
 
   function shortcutPane() {
-    $('st-body').innerHTML = '<p class="muted">Come back to NeonClipping in one click. The shortcut opens it if it is running and starts it if not.</p>' +
+    $('st-body').innerHTML = '<p class="muted">Come back to ScaleMax in one click. The shortcut opens it if it is running and starts it if not.</p>' +
       '<div class="kd-grid"><button type="button" class="kd-p" data-sc="desk"><b>🖥 Desktop + Start Menu</b><small>An icon on your Desktop and in the Start Menu (Windows), or on the Desktop (Mac / Linux).</small></button>' +
       '<button type="button" class="kd-p" data-sc="app"><b>⬇ Install as an app</b><small>Its own window and taskbar icon from Chrome or Edge, no browser tabs.</small></button></div><p class="muted" id="sc-note"></p>';
   }
   async function shortcutAction(kind) {
     const note = t => { const n = $('sc-note'); if (n) n.innerHTML = t; };
     if (kind === 'desk') { note('Making it…'); try { const r = await request('/shortcut', {}); note(r.made && r.made.length ? '✓ ' + esc(r.note) : '✗ ' + esc(r.note)); } catch (e) { note('✗ ' + esc(e.message)); } return; }
-    if (installPrompt) { installPrompt.prompt(); const c = await installPrompt.userChoice.catch(() => ({})); note(c.outcome === 'accepted' ? '✓ Installed. Find NeonClipping in your Start Menu / apps.' : 'Not installed.'); installPrompt = null; return; }
+    if (installPrompt) { installPrompt.prompt(); const c = await installPrompt.userChoice.catch(() => ({})); note(c.outcome === 'accepted' ? '✓ Installed. Find ScaleMax in your Start Menu / apps.' : 'Not installed.'); installPrompt = null; return; }
     note('In Chrome: menu <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app</b>. In Edge: menu <b>…</b> → <b>Apps</b> → <b>Install this site as an app</b>.');
   }
   function addSidebarItem() {
     const side = document.querySelector('aside.sidebar'); if (!side || $('side-settings')) return;
     const navs = side.querySelectorAll('.nav'); const last = navs[navs.length - 1]; if (!last) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'nav'; b.id = 'side-settings'; b.innerHTML = '⚙ &nbsp; Settings';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'nav'; b.id = 'side-settings'; b.innerHTML = '<span class="nav-icon nav-settings" aria-hidden="true">⚙</span> Settings';
     b.onclick = () => settingsDialog('key');
     const campaigns = $('side-campaigns');
     if (campaigns) campaigns.before(b); else last.after(b);
@@ -138,8 +144,7 @@
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-qs="close"]')) { try { localStorage.setItem('nc-quick', '1'); } catch (x) { } const q = $('quick-start'); if (q) q.remove(); return; }
-    const b = e.target.closest('[data-mode]'); if (b && $('mode')) { $('mode').value = b.dataset.mode; $('mode').dispatchEvent(new Event('change', { bubbles: true })); draw(); return; }
+    const b = e.target.closest('[data-mode]'); if (b && $('mode')) { $('mode').value = b.dataset.mode; $('mode').dispatchEvent(new Event('change', { bubbles: true })); return; }
     if (e.target.closest('#mt-what')) { panelOpen = !panelOpen; draw(); return; }
     if (e.target.closest('#mt-reset')) { own = {}; saveOwn(); draw(); return; }
     if (e.target.closest('[data-au="save"]')) { autoSave(); return; }
@@ -150,7 +155,7 @@
     const mm = e.target.closest('[data-model]'); if (mm) { $('kd-model').value = mm.dataset.model; return; }
     const ka = e.target.closest('[data-kd]'); if (ka) keyAction(ka.dataset.kd);
   });
-  document.addEventListener('change', e => { if (e.target && e.target.id === 'mode') { draw(); const p = $('mt-panel'); if (p && !p.hidden) drawPanel(); } });
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'mode') draw(); });
 
   // every Make clips request carries the feature tiles you changed
   const wrap = () => {
@@ -164,14 +169,6 @@
     ensureBalancedOption(); wrap(); addSidebarItem(); setTimeout(addSidebarItem, 800);
     const ls = $('link-status');      // the default help line under the link box only shows once something happens
     if (ls) { const upd = () => ls.classList.toggle('quiet', /^Frames arrive first/.test(ls.textContent.trim())); upd(); new MutationObserver(upd).observe(ls, { childList: true, characterData: true, subtree: true }); }
-    let seen = false; try { seen = localStorage.getItem('nc-quick') === '1'; } catch (e) { }      // first-run quick start: three steps, gone for good after one click
-    const row = $('make') && $('make').closest('.url-row');
-    if (!seen && row && !$('quick-start')) {
-      const q = document.createElement('div'); q.id = 'quick-start'; q.className = 'qs';
-      q.innerHTML = '<div class="qs-steps"><span><b>1</b> Paste a video link</span><i>→</i><span><b>2</b> Pick <em>Fast</em></span><i>→</i><span><b>3</b> Press <em>Make clips</em></span></div>' +
-        '<small>That is all. Everything else (caption style, layout, Settings) is optional and is applied when you press Make clips.</small><button type="button" data-qs="close">Got it</button>';
-      row.before(q);
-    }
     const make = document.querySelector('.make-row') || ($('make') && $('make').closest('.url-row'));
     if (!make || $('mode-tiles')) return;
     const box = document.createElement('div'); box.id = 'mode-tiles'; box.className = 'mode-tiles'; make.after(box);
