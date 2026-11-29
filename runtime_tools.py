@@ -17,6 +17,8 @@ import zipfile
 
 
 WINDOWS_FFMPEG = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+WINDOWS_FFMPEG_PORTABLE = "https://media.githubusercontent.com/media/zackees/ffmpeg_bins/main/v8.0/win32.zip"
+WINDOWS_FFMPEG_SHA256 = "92662c2241e93fe71b3f3a01e94a0b0dc8cfad726019f96b83bc109ce44c5d0b"
 NPM_REGISTRY = "https://registry.npmjs.org/"
 
 
@@ -32,23 +34,40 @@ def download(url, target):
         shutil.copyfileobj(response, output, length=1024 * 1024)
 
 
+def archive_digest(archive, checksum):
+    with archive.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            checksum.update(chunk)
+    return checksum.digest()
+
+
+def download_windows_archive(url, archive):
+    curl = shutil.which("curl.exe")
+    if curl:
+        subprocess.run(
+            [curl, "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+             "--connect-timeout", "15", "--max-time", "180", "--output", str(archive), url],
+            check=True,
+        )
+    else:
+        download(url, archive)
+
+
 def install_windows_ffmpeg(directory):
-    """Install the same portable build as the Windows desktop installer."""
+    """Try the verified portable build, with the desktop installer's source as a fallback."""
     directory.mkdir(parents=True, exist_ok=True)
     names = ("ffmpeg.exe", "ffprobe.exe")
     print("Downloading portable FFmpeg and FFprobe...", flush=True)
     with TemporaryDirectory(dir=directory) as temporary:
         stage = Path(temporary)
         archive = stage / "ffmpeg.zip"
-        curl = shutil.which("curl.exe")
-        if curl:
-            subprocess.run(
-                [curl, "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-                 "--connect-timeout", "15", "--max-time", "300", "--output", str(archive), WINDOWS_FFMPEG],
-                check=True,
-            )
-        else:
-            download(WINDOWS_FFMPEG, archive)
+        try:
+            download_windows_archive(WINDOWS_FFMPEG_PORTABLE, archive)
+            if archive_digest(archive, hashlib.sha256()).hex() != WINDOWS_FFMPEG_SHA256:
+                raise ValueError("FFmpeg archive checksum did not match")
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"Portable mirror failed ({error}). Trying the Windows installer mirror...", flush=True)
+            download_windows_archive(WINDOWS_FFMPEG, archive)
         with zipfile.ZipFile(archive) as package:
             for name in names:
                 member, = (item for item in package.namelist() if PurePosixPath(item).name == name)
@@ -90,11 +109,7 @@ def install_deno(directory):
         stage = Path(temporary)
         archive = stage / "deno.tgz"
         download(url, archive)
-        checksum = hashlib.sha512()
-        with archive.open("rb") as source:
-            for chunk in iter(lambda: source.read(1024 * 1024), b""):
-                checksum.update(chunk)
-        if checksum.digest() != base64.b64decode(expected, validate=True):
+        if archive_digest(archive, hashlib.sha512()) != base64.b64decode(expected, validate=True):
             raise RuntimeError("Deno package checksum did not match")
         with tarfile.open(archive, mode="r:gz") as package_file:
             member = package_file.getmember(f"package/{name}")
