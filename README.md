@@ -110,6 +110,8 @@ Run the portable regression tests with `python -m unittest discover -s tests -v`
 
 ## Run from a GitHub checkout
 
+New to Git or ScaleMax? [Download the beginner quick-start guide (PDF)](docs/ScaleMax-Quick-Start.pdf).
+
 Clone the repository once, then use the launcher for your operating system.
 
 ```bash
