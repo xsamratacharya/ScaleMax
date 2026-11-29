@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ScaleMax installer for macOS and Linux.
 # Checked automatically on macOS and Ubuntu machines (GitHub Actions: Actions tab). The maintainer has not run it on his own Mac yet.
-# Needs: python3 (3.10+), ffmpeg, curl, unzip. It does not install system packages for you: it tells you what is missing.
+# Needs a supported Python with venv. curl and unzip are needed only for a source archive.
 # Everything goes into ~/ScaleMax. Delete that folder to uninstall.
 set -e
 DIR="${SCALEMAX_DIR:-${NEONCLIPPING_DIR:-$HOME/ScaleMax}}"
@@ -13,7 +13,6 @@ need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1. $2"; MISSING=1;
 say "Step 1/4 - Checking your computer"
 MISSING=0
 need python3 "Install Python 3.10+ (macOS: brew install python; Ubuntu: sudo apt install python3 python3-venv python3-pip)"
-need ffmpeg "Install FFmpeg (macOS: brew install ffmpeg; Ubuntu: sudo apt install ffmpeg)"
 if [ -n "$ZIP" ]; then
   need curl "Install curl"
   need unzip "Install unzip (Ubuntu: sudo apt install unzip)"
@@ -35,7 +34,7 @@ if [ -z "$PY" ]; then
   exit 1
 fi
 "$PY" -c "import venv" 2>/dev/null || { echo "Missing the venv module (Ubuntu: sudo apt install python3-venv)."; exit 1; }
-echo "OK: $($PY --version), $(ffmpeg -version | head -1 | cut -c1-30)"
+echo "OK: $($PY --version)"
 
 say "Step 2/4 - Copying ScaleMax"
 TMP="$(mktemp -d)"
@@ -58,10 +57,7 @@ tar -C "$DIR/app" -xf "$TMP/source.tar"
 
 say "Step 3/4 - Installing packages (3-6 minutes)"
 cd "$DIR/app"
-[ -d .venv ] || "$PY" -m venv .venv
-.venv/bin/pip install --upgrade pip --quiet
-.venv/bin/pip install -r requirements.txt --quiet
-.venv/bin/python -c "import fastapi, uvicorn, yt_dlp, numpy, cv2, faster_whisper, PIL; print('imports ok')"
+"$PY" bootstrap.py --setup-only
 
 say "Step 4/4 - Start script"
 cat > "$DIR/start.sh" <<EOF
@@ -69,7 +65,7 @@ cat > "$DIR/start.sh" <<EOF
 cd "$DIR/app"
 PORT="\${SCALEMAX_PORT:-\${NEONCLIPPING_PORT:-8770}}"
 (sleep 4; (command -v open >/dev/null && open "http://127.0.0.1:\$PORT") || (command -v xdg-open >/dev/null && xdg-open "http://127.0.0.1:\$PORT") || true) &
-exec .venv/bin/python app.py
+exec bash run.sh
 EOF
 chmod +x "$DIR/start.sh"
 

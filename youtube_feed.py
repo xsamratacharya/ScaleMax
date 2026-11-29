@@ -12,6 +12,7 @@ from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
 
 from creators import read_store
+from ytdl import tls_options
 
 CHANNELS = (
     "TechnoGamerzOfficial", "TotalGaming093", "GamerFleet", "CarryIsLive",
@@ -44,7 +45,7 @@ def public_entries(channel, tab):
         "extractor_args": {"youtubetab": {"approximate_date": ["true"]}},
         "logger": FeedLogger(),
     }
-    with YoutubeDL(options) as youtube:
+    with YoutubeDL(tls_options(options)) as youtube:
         try:
             listing = youtube.extract_info(f"https://www.youtube.com/{quote(channel, safe='/@')}/{tab}", download=False)
         except DownloadError as exc:

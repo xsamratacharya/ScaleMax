@@ -75,6 +75,13 @@ def js_runtimes():
     return found
 
 
+def tls_options(options):
+    if sys.platform == 'win32':
+        # Windows can trust certificates installed locally that certifi does not include.
+        return {**options, 'compat_opts': set(options.get('compat_opts', ())) | {'no-certifi'}}
+    return options
+
+
 def variants(base):
     """Option sets to try, best first. Each entry is (options, is_default)."""
     runtimes = js_runtimes()
@@ -114,7 +121,7 @@ class YDL:
         first = None
         for options, is_default in variants(self.opts):
             try:
-                with yt_dlp.YoutubeDL(options) as y:
+                with yt_dlp.YoutubeDL(tls_options(options)) as y:
                     return fn(y)
             except Exception as e:      # noqa: BLE001 - yt-dlp raises several error types
                 first = first or e

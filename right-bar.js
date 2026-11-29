@@ -128,8 +128,8 @@
     document.querySelector('.workspace-header').append(toggle);
     const wide = window.matchMedia('(min-width: 1180px)');
     const isOpen = () => document.body.classList.contains('rb-open');
-    let preferOpen = true;
-    try { preferOpen = localStorage.getItem('neon-rightbar') !== '0'; } catch (e) { /* ignore */ }
+    let preferOpen = false;
+    try { preferOpen = localStorage.getItem('neon-rightbar') === '1'; } catch (e) { /* ignore */ }
     function set(on, byUser = false) {
       document.body.classList.toggle('rb-open', on);
       bar.inert = !on;

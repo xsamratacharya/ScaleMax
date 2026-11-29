@@ -11,16 +11,16 @@
     const panelOf = id => { const el = $(id); return el ? el.closest('section.panel,details.panel') : null; };
     const tools = ['queue-panel', 'ai-panel', 'llm-panel', 'live-panel'].map($);
     const groups = [
-      { key: 'options', label: '⚙ Clip options', panels: [$('part-pick'), $('yt-login'), panelOf('accurate')] },
-      { key: 'frame', label: '▣ Frame & layout', panels: [panelOf('source')] },
-      { key: 'captions', label: 'Aa Captions & heading', panels: [panelOf('captions')] },
-      { key: 'style', label: '✦ Style extras', panels: [$('style-panel')] },
-      { key: 'tools', label: '🧰 Streams & tools', panels: tools },
+      { key: 'options', label: 'Clip options', panels: [$('part-pick'), $('yt-login'), panelOf('accurate')] },
+      { key: 'frame', label: 'Frame & layout', panels: [panelOf('source')] },
+      { key: 'captions', label: 'Captions & heading', panels: [panelOf('captions')] },
+      { key: 'style', label: 'Style extras', panels: [$('style-panel')] },
+      { key: 'tools', label: 'Streams & tools', panels: tools },
     ];
     // panels that other scripts add (transcript search, visual review) get their own tab
     const known = new Set([importPanel, $('saved-edit')].concat(...groups.map(g => g.panels)));
     const rest = [...view.children].filter(e => /^(SECTION|DETAILS)$/.test(e.tagName) && e.classList.contains('panel') && !known.has(e));
-    if (rest.length) groups.splice(3, 0, { key: 'search', label: '🔎 Transcript & review', panels: rest });
+    if (rest.length) groups.splice(3, 0, { key: 'search', label: 'Transcript & review', panels: rest });
 
     // ---- Activity (what is running and what is waiting)
     const activity = document.createElement('section');
@@ -28,7 +28,8 @@
     activity.className = 'activity';
     activity.hidden = true;
     activity.innerHTML = '<div class="activity-head"><b id="activity-title">Activity</b><span class="muted" id="activity-sub"></span></div><div id="activity-list"></div>';
-    importPanel.after(activity);
+    const sourceStage = importPanel.closest('.source-workbench') || importPanel;
+    sourceStage.after(activity);
 
     // ---- Advanced
     const adv = document.createElement('section');
@@ -45,7 +46,7 @@
     const empty = document.createElement('div');
     empty.id = 'composer-empty';
     empty.className = 'composer-empty';
-    empty.innerHTML = '<span class="empty-clips-icon" aria-hidden="true">▷</span><b>No clips yet</b><span>Generated clips will appear here for review and download.</span>';
+    empty.innerHTML = '<span class="empty-clips-icon" aria-hidden="true">▷</span><b>No clips yet</b><span>Add a source and select Make clips to get started.</span>';
     const results = $('make-results');
     if (results) {
       const output = document.createElement('section');
@@ -165,8 +166,7 @@
         $('captions') && !$('captions').checked ? 'no captions' : (pick('.caption-choice.active b') || 'GTA Neon') + ' captions',
         select('hook-style') ? select('hook-style') + ' heading' : '',
       ].filter(Boolean);
-      $('composer-summary').innerHTML = '<span>' + parts.map(p => '<b>' + esc(p) + '</b>').join(' · ') + '</span> <button type="button" class="linklike" id="composer-change">Change</button>';
-      $('composer-change').onclick = () => { setAdvanced(true); open('options'); };
+      $('composer-summary').innerHTML = parts.map(p => '<span>' + esc(p) + '</span>').join('');
     }
     // remember what the person chose last time, so nobody has to open Advanced twice
     const PREFS = 'neon-prefs';

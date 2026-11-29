@@ -108,19 +108,23 @@ Validation on one 796.9-second source: all 11 layouts and five caption styles ex
 
 Run the portable regression tests with `python -m unittest discover -s tests -v`.
 
-## Install
+## Run from a GitHub checkout
 
-**Windows:** open [ScaleMax-Setup.bat](ScaleMax-Setup.bat) from this source folder. It installs dependencies, puts the app in `%LOCALAPPDATA%\ScaleMax`, creates a Desktop shortcut, and opens the app. **Mac/Linux:** run `bash install.sh` from this source folder to install into `~/ScaleMax`, or start directly with the commands below.
-
-Requirements: Python 3.10 to 3.13 (the newest Python often has no wheels for the speech/vision packages yet; the Mac/Linux installer picks a supported one for you), FFmpeg on PATH. Optional but recommended: [Ollama](https://ollama.com) with `ollama pull llama3.2:3b` for AI titles, hooks and scores (without it clips are picked by the audio/motion score), and an NVIDIA GPU for NVENC and faster-whisper.
+Clone the repository once, then use the launcher for your operating system.
 
 ```bash
-# From the ScaleMax source folder
-# Windows
-./run.ps1
-# Linux / macOS
-bash run.sh
+git clone https://github.com/xsamratacharya/ScaleMax.git
+cd ScaleMax
 ```
+
+- **Windows:** double-click `Run-ScaleMax.bat` or run `.\run.ps1` in PowerShell. If Python is missing, double-click [ScaleMax-Setup.bat](ScaleMax-Setup.bat) for the desktop installer, which can install Python and create a shortcut.
+- **macOS or Linux:** run `bash run.sh`. Use Python 3.10 to 3.13 with the `venv` module. Python 3.12 is recommended. On Debian or Ubuntu, install the matching `python3-venv` package if Python reports that `ensurepip` is unavailable. To install to a separate folder, run `bash install.sh`.
+
+The first run needs internet access and space to install the Python packages into `.venv`. The launcher also fetches portable FFmpeg and FFprobe when needed. For YouTube, it uses Deno 2.3+ or Node.js 22+ if available, and otherwise attempts to fetch a portable copy of Deno. If a download is interrupted, run the launcher again. After `git pull`, the same launcher installs any changed Python requirements.
+
+To prepare the checkout without opening the app, use `.\run.ps1 -SetupOnly` on Windows or `bash run.sh --setup-only` on macOS/Linux. If a portable FFmpeg download fails, install `ffmpeg` and `ffprobe` through your operating system's package manager and retry. On Windows, use the desktop installer if native library imports fail with a Microsoft Visual C++ runtime error.
+
+YouTube captions are used when available. Local Whisper speech recognition downloads its model on first use. Ollama and NVIDIA GPU libraries are optional. To enable AI titles and hooks, install [Ollama](https://ollama.com) and run `ollama pull llama3.2:3b`.
 
 Open <http://127.0.0.1:8770>, paste a link, press **⚡ Make clips**.
 

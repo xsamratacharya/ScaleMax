@@ -32,8 +32,19 @@ jobs:
       - name: ffmpeg (Windows)
         if: runner.os == 'Windows'
         run: choco install ffmpeg --no-progress -y
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Set up a fresh checkout (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./run.ps1 -SetupOnly
+      - name: Set up a fresh checkout (Linux and macOS)
+        if: runner.os != 'Windows'
+        run: bash run.sh --setup-only
+      - name: Run tests (Windows)
+        if: runner.os == 'Windows'
+        run: .venv/Scripts/python.exe -m unittest discover -s tests -p "test_*.py"
+      - name: Run tests (Linux and macOS)
+        if: runner.os != 'Windows'
+        run: .venv/bin/python -m unittest discover -s tests -p "test_*.py"
 
   install-script:
     name: install.sh (${{ matrix.os }})

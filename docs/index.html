@@ -145,15 +145,16 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
   </div>
 
   <div class="pane" id="p-mac">
-    <p>Needs Python 3.10+ and FFmpeg (the script tells you if something is missing). Run from the ScaleMax source folder:</p>
-    <div class="copy"><pre id="mac-cmd">bash install.sh</pre><button class="btn pink" data-copy="mac-cmd">Copy</button></div>
-    <div class="note">The Mac/Linux installer is new and has not been tested on a real Mac yet. If it fails, use the AI-agent tab or the developer steps.</div>
+    <p>Run from the ScaleMax source folder. The launcher needs Python 3.10 to 3.13 with venv support and downloads missing media tools.</p>
+    <div class="copy"><pre id="mac-cmd">bash run.sh</pre><button class="btn pink" data-copy="mac-cmd">Copy</button></div>
+    <div class="note">Use bash install.sh instead if you want a copy installed in a separate folder.</div>
   </div>
 
   <div class="pane" id="p-dev">
-    <pre># From the ScaleMax source folder
-./run.ps1     # Windows
-bash run.sh      # Mac / Linux</pre>
+    <pre>git clone https://github.com/xsamratacharya/ScaleMax.git
+cd ScaleMax
+./run.ps1     # Windows (or double-click Run-ScaleMax.bat)
+bash run.sh   # macOS / Linux</pre>
     <p>Then open <code>http://127.0.0.1:8770</code>. Upstream source: <a href="https://github.com/iamajmeena/neonclipping" target="_blank" rel="noopener">github.com/iamajmeena/neonclipping</a>.</p>
   </div>
 </div></section>

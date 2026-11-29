@@ -2,11 +2,14 @@
 
 1. PyAV 19 removed the `metadata_errors` argument that faster-whisper 1.2.x still passes to av.open(). Without this shim every
    captioned clip fails with "open() got an unexpected keyword argument 'metadata_errors'".
-2. FFmpeg and FFprobe are required. If they are not installed, a portable copy is fetched once (static-ffmpeg) instead of every
-   import and render failing.
+2. FFmpeg and FFprobe are required. If they are not installed, use platform-specific portable builds.
 """
 from scalemax_env import brand_env
 import shutil
+import sys
+from pathlib import Path
+
+from runtime_tools import install_windows_ffmpeg, prepend_path
 
 def stub_av():
     """Windows Smart App Control can block PyAV's DLLs. Audio is decoded by ffmpeg here, so a placeholder lets faster-whisper import."""
@@ -48,6 +51,18 @@ def ensure_ffmpeg():
     """True when ffmpeg and ffprobe can be run. Tries a portable copy when they are missing."""
     if ffmpeg_ready():
         return True
+    if sys.platform == 'win32':
+        portable = Path(__file__).resolve().parent / 'ffmpeg' / 'bin'
+        for directory in (Path(sys.executable).parent, portable):
+            if all((directory / f'{tool}.exe').is_file() for tool in ('ffmpeg', 'ffprobe')):
+                prepend_path(directory)
+                return ffmpeg_ready()
+        try:
+            install_windows_ffmpeg(portable)
+            prepend_path(portable)
+            return ffmpeg_ready()
+        except Exception as error:
+            print(f'Portable FFmpeg setup failed: {error}', file=sys.stderr)
     try:
         import static_ffmpeg
         static_ffmpeg.add_paths()
